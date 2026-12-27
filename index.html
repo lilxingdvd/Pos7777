@@ -57,7 +57,8 @@ details summary{cursor:pointer;color:#70412e}
 
 <section id="login">
   <h1>CAT TOWN<br>ร้านชำแมวเหมียว</h1><p style="color:#ffe5b1;font-size:20px">🏰 ร้านไอเทมประจำหมู่บ้าน 🐾</p>
-  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ใส่ PIN เพื่อเข้าใช้งาน">
+  <input id="url" placeholder="ลิงก์ Apps Script (ลงท้าย /exec)">
+  <input id="pin" type="password" placeholder="PIN">
   <button id="enter" class="y">เข้าร้าน</button>
 </section>
 
@@ -185,8 +186,6 @@ details summary{cursor:pointer;color:#70412e}
 </main>
 
 <script>
-// CONFIG สำหรับตั้งค่าหน้าเว็บบน GitHub Pages (ใส่ URL ของ Apps Script ที่ลงท้ายด้วย /exec)
-const CONFIG = { API_URL: 'ใส่_URL_ของ_Google_Apps_Script_ที่ลงท้ายด้วย_exec' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
@@ -199,6 +198,7 @@ const setPending = p => { pending = p; store('pending', JSON.stringify(p)); $('r
 $('retry').hidden = !pending;
 const find = c => db.products.find(p => p.code === c);
 const total = () => Object.entries(cart).reduce((t, [c, n]) => t + (find(c)?.price || 0) * n, 0);
+$('url').value = store('url') || '';
 $('periodDate').value = localDate();
 $('dashPeriodDate').value = localDate();
 
@@ -210,7 +210,7 @@ async function api(action, data) {
   busy = true; document.body.style.cursor = 'wait';
   document.querySelectorAll('button').forEach(b => b.disabled = true);
   try {
-    const res = await fetch(CONFIG.API_URL.trim(), { method: 'POST', body: JSON.stringify({ pin, action, data }) });
+    const res = await fetch($('url').value.trim(), { method: 'POST', body: JSON.stringify({ pin, action, data }) });
     const out = await res.json();
     if (write && !out.retry) setPending(null);
     if (!out.ok) throw new Error(out.error);
@@ -429,10 +429,8 @@ document.addEventListener('click', async e => {
   if (b.id === 'closeShift') { if (!db.shift) return alert('ยังไม่มีกะที่เปิดอยู่'); const counted = countCash(); if (!confirm('ยืนยันปิดกะ ยอดเงินสดที่นับได้ ' + counted.toFixed(2) + ' บาท?')) return; await send('closeShift', { id: db.shift.id, countedCash: counted, note: $('closeNote').value.trim() }, ['closeNote']); }
   if (d.calc) calcPress(d.calc);
   if (b.id === 'enter') {
-    pin = $('pin').value.trim();
-    if (!CONFIG.API_URL || CONFIG.API_URL.includes('ใส่_URL_') || !/\/exec(?:$|\?)/.test(CONFIG.API_URL)) { alert('กรุณาตั้งค่า CONFIG.API_URL ในไฟล์ index.html บน GitHub ก่อน'); return; }
-    if (!pin) { alert('กรุณาใส่ PIN'); $('pin').focus(); return; }
-    if (await api('load')) { $('login').hidden = true; $('app').hidden = false; render(); }
+    pin = $('pin').value;
+    if (await api('load')) { store('url', $('url').value.trim()); $('login').hidden = true; $('app').hidden = false; render(); }
   }
   if (d.tab) { stopScan(); tab(d.tab); if (d.tab === 'book') { if (!$('periodDate').value) $('periodDate').value = localDate();
 $('dashPeriodDate').value = localDate(); await loadReports(); } }
