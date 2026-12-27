@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5eee4">
+<title>แมวเหมียว POS</title>
+
+<style>
+:root {
+  --bg:#f5eee4;
+  --paper:#fffdf8;
+  --ink:#49372e;
+  --muted:#917d70;
+  --brown:#8b6048;
+  --brown-dark:#654431;
+  --pink:#edc9c5;
+  --sage:#b8c7ad;
+  --line:#e9ddd0;
+  --red:#c65c55;
+  --green:#568466;
+  --shadow:0 8px 28px rgba(78,54,37,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.money{font-variant-numeric:tabular-nums}
+.card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:20px;padding:18px;box-shadow:var(--shadow);
+}
+.btn{
+  border:0;border-radius:13px;padding:11px 16px;
+  background:var(--brown);color:white;font-weight:700;
+}
+.btn.secondary{background:#eee4d9;color:var(--ink)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{
+  width:100%;padding:12px 13px;border:1px solid var(--line);
+  border-radius:12px;background:white;color:var(--ink);
+  outline:none;min-width:0;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--brown);box-shadow:0 0 0 3px #8b604822;
+}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field{margin-bottom:12px}
+h1,h2,h3,p{margin-top:0}
+h2{font-size:21px;margin-bottom:16px}
+h3{font-size:16px}
+#loginScreen{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:
+    radial-gradient(circle at 10% 10%,#ead6c5 0,transparent 32%),
+    radial-gradient(circle at 90% 90%,#dce5d5 0,transparent 30%),
+    var(--bg);
+}
+.login-card{width:min(430px,100%);padding:30px}
+.logo{
+  width:68px;height:68px;border-radius:22px;background:#f1d6cd;
+  display:grid;place-items:center;font-size:36px;margin-bottom:18px;
+}
+.login-title{font-size:28px;margin-bottom:5px}
+#app{display:none;min-height:100vh}
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:245px;padding:20px 14px;
+  background:#fffaf2;border-right:1px solid var(--line);
+  overflow-y:auto;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 10px 20px}
+.brand-icon{font-size:30px}
+.brand strong{display:block;font-size:18px}
+.nav{display:grid;gap:5px}
+.nav button{
+  border:0;background:transparent;text-align:left;color:var(--ink);
+  border-radius:12px;padding:12px;font-weight:650;
+}
+.nav button.active,.nav button:hover{background:#eee3d6}
+.main{margin-left:245px;padding:24px;max-width:1600px}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:22px;
+}
+.topbar h1{font-size:25px;margin:0}
+.content{display:grid;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat-label{color:var(--muted);font-size:13px}
+.stat-value{font-size:25px;font-weight:800;margin-top:7px}
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:700}
+.table-wrap{overflow-x:auto}
+.product-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;
+  max-height:420px;overflow:auto;margin-top:12px;
+}
+.product-btn{
+  text-align:left;background:white;border:1px solid var(--line);
+  padding:13px;border-radius:14px;color:var(--ink);
+}
+.product-btn:hover{border-color:var(--brown)}
+.product-btn strong{display:block;margin-bottom:5px}
+.product-btn span{font-size:12px;color:var(--muted)}
+.cart-row{
+  display:grid;grid-template-columns:1fr 65px 85px 30px;
+  gap:7px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);
+}
+.cart-row input{padding:8px}
+.remove{
+  border:0;background:#f7e2df;color:var(--red);
+  width:30px;height:30px;border-radius:9px;
+}
+.pay-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pay-buttons button{
+  border:0;border-radius:12px;padding:14px 5px;
+  background:#eee4d9;color:var(--ink);font-weight:800;font-size:17px;
+}
+.total{font-size:29px;font-weight:900}
+.calculator{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calculator button{
+  height:68px;border:0;border-radius:13px;background:#f0e7dc;
+  color:var(--ink);font-size:25px;font-weight:800;
+}
+.calculator button.op{background:#e5d4c4}
+.calculator button.clear{background:#f2d6d2;color:#9c443e}
+.calculator button.equal{
+  grid-column:span 4;background:var(--brown);color:white;
+}
+.calc-display{
+  background:#f8f3ec;padding:15px;border-radius:13px;
+  text-align:right;font-size:28px;font-weight:800;min-height:62px;
+  overflow-wrap:anywhere;margin-bottom:10px;
+}
+.status{
+  padding:5px 9px;border-radius:20px;background:#e7efe3;
+  color:#4e775b;font-size:11px;font-weight:800;
+}
+.status.warn{background:#f8e8d7;color:#a66b32}
+#scannerVideo{width:100%;border-radius:14px;background:#222;max-height:320px}
+.modal-backdrop{
+  position:fixed;inset:0;background:#2e211d88;z-index:20;
+  display:grid;place-items:center;padding:15px;
+}
+.modal{
+  width:min(520px,100%);max-height:90vh;overflow:auto;
+  background:var(--paper);border-radius:20px;padding:20px;
+}
+.notice{
+  padding:12px;border-radius:12px;background:#f1e8dc;
+  font-size:13px;margin-bottom:12px;
+}
+#bridgeFrame{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:950px){
+  .sidebar{width:74px;padding:12px 8px}
+  .brand{justify-content:center;padding:8px 0 18px}
+  .brand-text,.nav-text{display:none}
+  .nav button{text-align:center;font-size:20px;padding:13px 4px}
+  .main{margin-left:74px;padding:17px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+  .main{padding:12px;margin-left:0;padding-bottom:90px}
+  .sidebar{
+    inset:auto 0 0 0;width:100%;height:68px;padding:5px;
+    border-right:0;border-top:1px solid var(--line);
+    display:flex;align-items:center;overflow-x:auto;
+  }
+  .brand{display:none}
+  .nav{display:flex;gap:3px;width:max-content}
+  .nav button{min-width:54px;font-size:19px;padding:10px}
+  .topbar h1{font-size:20px}
+  .stats{gap:8px}
+  .stat-value{font-size:20px}
+  .two-col{grid-template-columns:1fr}
+  .three-col{grid-template-columns:1fr 1fr}
+  .card{padding:14px;border-radius:16px}
+  .calculator button{height:58px;font-size:22px}
+  .pay-buttons{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section id="loginScreen">
+  <div class="card login-card">
+    <div class="logo">🐱</div>
+    <h1 class="login-title">แมวเหมียว POS</h1>
+    <p class="muted">ระบบจัดการร้านค้าและหน้าขาย</p>
+
+    <div class="field">
+      <label>Google Apps Script Web App URL</label>
+      <input id="backendUrl" type="url"
+        placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+
+    <div class="field">
+      <label>PIN 8 หลัก</label>
+      <input id="pinInput" type="password" inputmode="numeric"
+        maxlength="8" placeholder="กรอก PIN">
+    </div>
+
+    <button class="btn" style="width:100%" onclick="login()">เข้าสู่ระบบ</button>
+    <p id="loginMessage" class="small muted" style="margin-top:14px">
+      เริ่มต้น PIN: 12345678
+    </p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">🐱</span>
+      <div class="brand-text">
+        <strong>แมวเหมียว POS</strong>
+        <span class="small muted">Retail management</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="active" data-page="dashboard" onclick="showPage('dashboard')">🏠 <span class="nav-text">Dashboard</span></button>
+      <button data-page="pos" onclick="showPage('pos')">🛒 <span class="nav-text">ขายสินค้า</span></button>
+      <button data-page="products" onclick="showPage('products')">📦 <span class="nav-text">สินค้า</span></button>
+      <button data-page="receiving" onclick="showPage('receiving')">📥 <span class="nav-text">รับสินค้า</span></button>
+      <button data-page="stock" onclick="showPage('stock')">📊 <span class="nav-text">สต็อก</span></button>
+      <button data-page="recent" onclick="showPage('recent')">🧾 <span class="nav-text">ขายล่าสุด</span></button>
+      <button data-page="cash" onclick="showPage('cash')">💵 <span class="nav-text">ปิดยอดเงินสด</span></button>
+      <button data-page="reports" onclick="showPage('reports')">📈 <span class="nav-text">กำไรและรายงาน</span></button>
+      <button data-page="audit" onclick="showPage('audit')">🕵️ <span class="nav-text">ประวัติแก้ไข</span></button>
+      <button data-page="fuel" onclick="showPage('fuel')">⛽ <span class="nav-text">ระบบน้ำมัน</span></button>
+      <button data-page="settings" onclick="showPage('settings')">⚙️ <span class="nav-text">ตั้งค่า</span></button>
+      <button onclick="logout()">🚪 <span class="nav-text">ออกจากระบบ</span></button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="small muted" id="todayText"></div>
+      </div>
+      <div class="row">
+        <span class="status">● ออนไลน์</span>
+        <button class="btn secondary" onclick="refreshData()">↻</button>
+      </div>
+    </header>
+
+    <div id="pageContent" class="content"></div>
+  </main>
+</div>
+
+<iframe id="bridgeFrame" title="Backend connection"></iframe>
+
+<!-- MODAL -->
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="row between">
+      <h2 id="modalTitle">รายละเอียด</h2>
+      <button class="btn secondary" onclick="hideModal()">ปิด</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ---------------- STATE ---------------- */
+
+const CHANNEL = 'MAEMIAO_POS_BRIDGE_V1';
+const state = {
+  backendUrl:'',
+  nonce:'',
+  token:'',
+  ready:false,
+  pending:{},
+  data:{
+    products:[],units:[],barcodes:[],lots:[],
+    receiving:[],sales:[],cashSessions:[],
+    cashMovements:[],expenses:[],fuelRounds:[],audit:[]
+  },
+  cart:[],
+  calc:'0',
+  calcNew:true,
+  currentPage:'dashboard',
+  allowNegative:false
+};
+
+const $ = id => document.getElementById(id);
+const money = n => Number(n || 0).toLocaleString('th-TH',{
+  minimumFractionDigits:2,maximumFractionDigits:2
+});
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const activeProducts = () => state.data.products.filter(p =>
+  p.active !== false && String(p.active).toUpperCase() !== 'FALSE'
+);
+
+/* ---------------- CONNECTION ---------------- */
+
+function validBackendUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' &&
+      u.hostname === 'script.google.com' &&
+      u.pathname.includes('/macros/s/') &&
+      u.pathname.endsWith('/exec');
+  } catch(e) {
+    return false;
+  }
+}
+
+function connectBridge() {
+  return new Promise((resolve,reject)=>{
+    const frame = $('bridgeFrame');
+    const timeout = setTimeout(()=>reject(new Error('เชื่อมต่อ Backend ไม่สำเร็จ')),20000);
+
+    state.nonce = crypto.randomUUID();
+    state.ready = false;
+
+    frame.src = state.backendUrl + '?n=' + encodeURIComponent(state.nonce);
+
+    const listener = event => {
+      if (event.source !== frame.contentWindow) return;
+      const d = event.data || {};
+      if (d.channel !== CHANNEL || d.nonce !== state.nonce) return;
+
+      if (d.ready) {
+        state.ready = true;
+        clearTimeout(timeout);
+        window.removeEventListener('message',listener);
+        resolve(true);
+        return;
+      }
+
+      const pending = state.pending[d.requestId];
+      if (!pending) return;
+
+      delete state.pending[d.requestId];
+      clearTimeout(pending.timer);
+
+      if (d.success) pending.resolve(d.result);
+      else pending.reject(new Error(d.error || 'Backend error'));
+    };
+
+    window.addEventListener('message',listener);
+  });
+}
+
+function api(action,data={}) {
+  return new Promise((resolve,reject)=>{
+    if (!state.ready) {
+      reject(new Error('ยังไม่ได้เชื่อมต่อ Backend'));
+      return;
+    }
+
+    const requestId = crypto.randomUUID();
+    const payload = {
+      channel:CHANNEL,
+      nonce:state.nonce,
+      requestId:requestId,
+      action:action,
+      data:{...data,token:state.token}
+    };
+
+    const timer = setTimeout(()=>{
+      delete state.pending[requestId];
+      reject(new Error('Backend ไม่ตอบสนอง กรุณาลองใหม่'));
+    },30000);
+
+    state.pending[requestId] = {resolve,reject,timer};
+    $('bridgeFrame').contentWindow.postMessage(payload,'*');
+  });
+}
+
+async function login() {
+  const url = $('backendUrl').value.trim();
+  const pin = $('pinInput').value.trim();
+
+  if (!validBackendUrl(url)) {
+    $('loginMessage').textContent = 'URL ไม่ถูกต้อง กรุณาใช้ Apps Script Web App URL';
+    return;
+  }
+  if (!/^\d{8}$/.test(pin)) {
+    $('loginMessage').textContent = 'PIN ต้องมี 8 หลัก';
+    return;
+  }
+
+  $('loginMessage').textContent = 'กำลังเชื่อมต่อ...';
+
+  try {
+    state.backendUrl = url.replace(/\/$/,'');
+    await connectBridge();
+
+    const result = await api('login',{pin:pin});
+    state.token = result.token;
+
+    $('pinInput').value = '';
+    $('loginScreen').style.display = 'none';
+    $('app').style.display = 'block';
+
+    $('todayText').textContent =
+      new Date().toLocaleDateString('th-TH',{
+        weekday:'long',year:'numeric',month:'long',day:'numeric'
+      });
+
+    await refreshData();
+    showPage('dashboard');
+  } catch(e) {
+    $('loginMessage').textContent = e.message;
+  }
+}
+
+async function logout() {
+  try { await api('logout'); } catch(e) {}
+  state.token = '';
+  state.ready = false;
+  state.data = {
+    products:[],units:[],barcodes:[],lots:[],
+    receiving:[],sales:[],cashSessions:[],
+    cashMovements:[],expenses:[],fuelRounds:[],audit:[]
+  };
+  $('app').style.display = 'none';
+  $('loginScreen').style.display = 'grid';
+  $('loginMessage').textContent = 'ออกจากระบบแล้ว';
+}
+
+async function refreshData() {
+  try {
+    state.data = await api('load');
+    renderCurrentPage();
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+/* ---------------- NAVIGATION ---------------- */
+
+const pageNames = {
+  dashboard:'Dashboard',
+  pos:'ขายสินค้า',
+  products:'จัดการสินค้า',
+  receiving:'รับสินค้าเข้า',
+  stock:'ตรวจสอบสต็อก',
+  recent:'รายการขายล่าสุด',
+  cash:'จัดการเงินสดและปิดยอด',
+  reports:'กำไรและรายงาน',
+  audit:'ประวัติการแก้ไข',
+  fuel:'ระบบน้ำมัน',
+  settings:'ตั้งค่าระบบ'
+};
+
+function showPage(page) {
+  state.currentPage = page;
+  document.querySelectorAll('.nav button[data-page]').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page === page);
+  });
+  $('pageTitle').textContent = pageNames[page] || page;
+  renderCurrentPage();
+}
+
+function renderCurrentPage() {
+  const page = state.currentPage;
+  const renderers = {
+    dashboard:renderDashboard,
+    pos:renderPOS,
+    products:renderProducts,
+    receiving:renderReceiving,
+    stock:renderStock,
+    recent:renderRecent,
+    cash:renderCash,
+    reports:renderReports,
+    audit:renderAudit,
+    fuel:renderFuel,
+    settings:renderSettings
+  };
+  if (renderers[page]) renderers[page]();
+}
+
+/* ---------------- DASHBOARD ---------------- */
+
+function renderDashboard() {
+  const sales = state.data.sales.filter(s=>s.status === 'POSTED');
+  const today = new Date().toDateString();
+  const todaySales = sales.filter(s=>
+    new Date(s.createdAt).toDateString() === today
+  );
+
+  const revenue = todaySales.reduce((s,x)=>s+Number(x.net||0),0);
+  const profit = todaySales.reduce((s,x)=>s+Number(x.grossProfit||0),0);
+  const cash = todaySales.reduce((s,x)=>s+Number(x.cash||0),0);
+  const transfer = todaySales.reduce((s,x)=>s+Number(x.transfer||0),0);
+
+  $('pageContent').innerHTML = `
+    <section class="stats">
+      ${statCard('ยอดขายวันนี้','฿'+money(revenue),'🛒')}
+      ${statCard('กำไรขั้นต้นวันนี้','฿'+money(profit),'📈')}
+      ${statCard('รับเงินสด','฿'+money(cash),'💵')}
+      ${statCard('รับเงินโอน','฿'+money(transfer),'📱')}
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>สัดส่วนช่องทางรับเงิน</h2>
+        ${paymentChart(cash,transfer)}
+      </div>
+      <div class="card">
+        <h2>ทางลัด</h2>
+        <div class="content">
+          <button class="btn" onclick="showPage('pos')">🛒 เริ่มขายสินค้า</button>
+          <button class="btn secondary" onclick="showPage('receiving')">📥 รับสินค้าเข้า</button>
+          <button class="btn secondary" onclick="showPage('cash')">💵 ปิดยอดเงินสด</button>
+          <button class="btn secondary" onclick="showPage('recent')">🧾 รายการขายล่าสุด</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>รายการขายล่าสุด</h2>
+      ${salesTable(sales.slice(-5).reverse())}
+    </section>
+  `;
+}
+
+function statCard(label,value,icon) {
+  return `<div class="card">
+    <div class="row between"><span class="stat-label">${label}</span><span>${icon}</span></div>
+    <div class="stat-value money">${value}</div>
+  </div>`;
+}
+
+function paymentChart(cash,transfer) {
+  const total = cash + transfer;
+  const cashPct = total ? cash/total*100 : 0;
+  const transferPct = total ? transfer/total*100 : 0;
+
+  return `
+    <div style="height:18px;background:#eee;border-radius:20px;overflow:hidden;display:flex">
+      <div style="width:${cashPct}%;background:#8b6048"></div>
+      <div style="width:${transferPct}%;background:#9eaf91"></div>
+    </div>
+    <div class="row between" style="margin-top:14px">
+      <span>🟤 เงินสด</span><strong>฿${money(cash)} (${cashPct.toFixed(1)}%)</strong>
+    </div>
+    <div class="row between" style="margin-top:8px">
+      <span>🟢 เงินโอน</span><strong>฿${money(transfer)} (${transferPct.toFixed(1)}%)</strong>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+    <div class="row between"><strong>รวม</strong><strong>฿${money(total)}</strong></div>
+  `;
+}
+
+/* ---------------- POS ---------------- */
+
+function renderPOS() {
+  $('pageContent').innerHTML = `
+    <section class="two-col">
+      <div class="card">
+        <div class="row between wrap">
+          <h2>เลือกสินค้า</h2>
+          <button class="btn secondary" onclick="openScanner()">📷 สแกนกล้อง</button>
+        </div>
+        <div class="field">
+          <input id="productSearch" placeholder="ค้นหาชื่อ / SKU / บาร์โค้ด"
+            oninput="searchProducts()">
+        </div>
+        <div id="productResults" class="product-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>🛒 ตะกร้าสินค้า</h2>
+        <div id="cartItems"></div>
+        <div class="field" style="margin-top:15px">
+          <label>ส่วนลด (บาท)</label>
+          <input id="discountInput" type="number" min="0" value="0"
+            oninput="updateCart()">
+        </div>
+        <div class="row between">
+          <span>ยอดรวม</span><strong id="cartGross">฿0.00</strong>
+        </div>
+        <div class="row between" style="margin-top:8px">
+          <span>ยอดสุทธิ</span><span class="total" id="cartNet">฿0.00</span>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+
+        <h3>รับชำระเงิน</h3>
+        <div class="field">
+          <label>เงินสดที่รับ</label>
+          <input id="cashInput" type="number" min="0" value="0" oninput="updateChange()">
+        </div>
+        <div class="pay-buttons">
+          <button onclick="addCash(50)">฿50</button>
+          <button onclick="addCash(100)">฿100</button>
+          <button onclick="addCash(500)">฿500</button>
+          <button onclick="addCash(1000)">฿1,000</button>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>เงินโอน</label>
+          <input id="transferInput" type="number" min="0" value="0" oninput="updateChange()">
+        </div>
+        <div class="row between">
+          <span>เงินทอน</span><strong id="changeValue">฿0.00</strong>
+        </div>
+        <div class="row between" style="margin-top:8px">
+          <span>ยอดที่ยังขาด</span><strong id="shortValue">฿0.00</strong>
+        </div>
+        <div class="row wrap" style="margin-top:15px">
+          <button class="btn green" style="flex:1" onclick="completeSale()">ยืนยันการขาย</button>
+          <button class="btn secondary" onclick="clearCart()">ล้าง</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>เครื่องคิดเลข</h2>
+        <div id="calcDisplay" class="calc-display">0</div>
+        <div class="calculator">
+          <button onclick="calcKey('7')">7</button>
+          <button onclick="calcKey('8')">8</button>
+          <button onclick="calcKey('9')">9</button>
+          <button class="clear" onclick="calcBack()">⌫</button>
+          <button onclick="calcKey('4')">4</button>
+          <button onclick="calcKey('5')">5</button>
+          <button onclick="calcKey('6')">6</button>
+          <button class="clear" onclick="calcClear()">C</button>
+          <button onclick="calcKey('1')">1</button>
+          <button onclick="calcKey('2')">2</button>
+          <button onclick="calcKey('3')">3</button>
+          <button class="op" onclick="calcKey('*')">×</button>
+          <button onclick="calcKey('0')">0</button>
+          <button onclick="calcKey('.')">.</button>
+          <button class="op" onclick="calcKey('+')">+</button>
+          <button class="op" onclick="calcKey('-')">−</button>
+          <button class="equal" onclick="calcEqual()">=</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>รายการขายล่าสุด</h2>
+        ${salesTable(state.data.sales.slice(-5).reverse())}
+        <button class="btn secondary" style="width:100%;margin-top:12px"
+          onclick="showPage('recent')">ดูรายการทั้งหมด</button>
+      </div>
+    </section>
+  `;
+
+  searchProducts();
+  updateCart();
+}
+
+function searchProducts() {
+  const input = $('productSearch');
+  const box = $('productResults');
+  if (!input || !box) return;
+
+  const q = input.value.trim().toLowerCase();
+  const products = activeProducts().filter(p=>{
+    if (!q) return true;
+    const barcode = state.data.barcodes.filter(b=>
+      String(b.productId) === String(p.id)
+    ).map(b=>b.barcode).join(' ');
+    return [p.name,p.sku,barcode].join(' ').toLowerCase().includes(q);
+  }).slice(0,80);
+
+  box.innerHTML = products.map(p=>{
+    const stock = stockOf(p.id);
+    return `<button class="product-btn" onclick="addProduct('${p.id}')">
+      <strong>${escapeHtml(p.name)}</strong>
+      <span>฿${money(p.sellPrice)} / ${escapeHtml(p.baseUnit)}</span>
+      <span style="display:block;margin-top:5px">คงเหลือ ${stock}</span>
+    </button>`;
+  }).join('') || '<p class="muted">ไม่พบสินค้า</p>';
+}
+
+function stockOf(productId) {
+  return state.data.lots.filter(l=>
+    String(l.productId) === String(productId) &&
+    String(l.status) === 'ACTIVE'
+  ).reduce((s,l)=>s+Number(l.qtyRemaining||0),0);
+}
+
+function addProduct(productId,unit) {
+  const p = state.data.products.find(x=>String(x.id)===String(productId));
+  if (!p) return;
+
+  const unitInfo = unit || {
+    unitName:p.baseUnit,factor:1,unitPrice:Number(p.sellPrice)
+  };
+
+  const existing = state.cart.find(x=>
+    x.productId===productId &&
+    x.unitName===unitInfo.unitName
+  );
+
+  if (existing) existing.quantity++;
+  else state.cart.push({
+    productId:p.id,
+    name:p.name,
+    unitName:unitInfo.unitName,
+    factor:Number(unitInfo.factor||1),
+    unitPrice:Number(unitInfo.unitPrice ?? p.sellPrice),
+    quantity:1
+  });
+
+  updateCart();
+}
+
+function updateCart() {
+  const box = $('cartItems');
+  if (!box) return;
+
+  box.innerHTML = state.cart.map((x,i)=>`
+    <div class="cart-row">
+      <div>
+        <strong>${escapeHtml(x.name)}</strong>
+        <div class="small muted">${escapeHtml(x.unitName)} · ฿${money(x.unitPrice)}</div>
+      </div>
+      <input type="number" min="0.0001" step="0.01"
+        value="${x.quantity}" onchange="changeQty(${i},this.value)">
+      <strong>฿${money(x.quantity*x.unitPrice)}</strong>
+      <button class="remove" onclick="removeCart(${i})">×</button>
+    </div>
+  `).join('') || '<p class="muted">ยังไม่มีสินค้าในตะกร้า</p>';
+
+  const gross = state.cart.reduce((s,x)=>s+x.quantity*x.unitPrice,0);
+  const discount = Number($('discountInput')?.value||0);
+  const net = Math.max(0,gross-discount);
+
+  $('cartGross').textContent = '฿'+money(gross);
+  $('cartNet').textContent = '฿'+money(net);
+  updateChange();
+}
+
+function changeQty(i,value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)||n<=0) {
+    alert('จำนวนไม่ถูกต้อง');
+    renderPOS();
+    return;
+  }
+  state.cart[i].quantity=n;
+  updateCart();
+}
+
+function removeCart(i) {
+  state.cart.splice(i,1);
+  updateCart();
+}
+
+function clearCart() {
+  if (!confirm('ล้างรายการสินค้าในตะกร้า?')) return;
+  state.cart=[];
+  $('cashInput').value=0;
+  $('transferInput').value=0;
+  $('discountInput').value=0;
+  updateCart();
+}
+
+function addCash(amount) {
+  $('cashInput').value = Number($('cashInput').value||0)+amount;
+  updateChange();
+}
+
+function updateChange() {
+  const gross = state.cart.reduce((s,x)=>s+x.quantity*x.unitPrice,0);
+  const discount = Number($('discountInput')?.value||0);
+  const net = Math.max(0,gross-discount);
+  const cash = Number($('cashInput')?.value||0);
+  const transfer = Number($('transferInput')?.value||0);
+  const change = Math.max(0,cash+transfer-net);
+  const short = Math.max(0,net-cash-transfer);
+
+  if ($('changeValue')) $('changeValue').textContent='฿'+money(change);
+  if ($('shortValue')) $('shortValue').textContent='฿'+money(short);
+}
+
+async function completeSale() {
+  if (!state.cart.length) return alert('กรุณาเลือกสินค้า');
+
+  const gross = state.cart.reduce((s,x)=>s+x.quantity*x.unitPrice,0);
+  const discount = Number($('discountInput').value||0);
+  const cash = Number($('cashInput').value||0);
+  const transfer = Number($('transferInput').value||0);
+  const net = gross-discount;
+
+  if (discount<0 || discount>gross) return alert('ส่วนลดไม่ถูกต้อง');
+  if (cash+transfer<net) return alert('รับเงินยังไม่ครบ');
+
+  const insufficient = state.cart.filter(x=>
+    stockOf(x.productId) < x.quantity*x.factor
+  );
+
+  let allowNegative = false;
+  if (insufficient.length) {
+    const names = insufficient.map(x=>x.name).join(', ');
+    allowNegative = confirm(
+      'สินค้าสต็อกไม่เพียงพอ: '+names+
+      '\nต้องการยืนยันขายเกินสต็อกหรือไม่?'
+    );
+    if (!allowNegative) return;
+  }
+
+  if (!confirm('ยืนยันการขายยอด ฿'+money(net)+' ?')) return;
+
+  try {
+    const result = await api('sell',{
+      items:state.cart.map(x=>({
+        productId:x.productId,
+        quantity:x.quantity,
+        factor:x.factor,
+        unitName:x.unitName,
+        unitPrice:x.unitPrice
+      })),
+      discount:discount,
+      cash:cash,
+      transfer:transfer,
+      allowNegative:allowNegative
+    });
+
+    alert('ขายสำเร็จ\nเลขที่บิล: '+result.sale.receiptNo+
+      '\nยอดสุทธิ: ฿'+money(result.sale.net)+
+      '\nเงินทอน: ฿'+money(result.sale.change));
+
+    state.cart=[];
+    await refreshData();
+    showPage('pos');
+  } catch(e) {
+    alert('บันทึกการขายไม่สำเร็จ: '+e.message);
+  }
+}
+
+/* ---------------- SAFE CALCULATOR ---------------- */
+
+function calcKey(key) {
+  if (state.calcNew && /[0-9.]/.test(key)) state.calc='';
+  state.calcNew=false;
+
+  if (key==='.') {
+    const part=state.calc.split(/[+\-*/]/).pop();
+    if (part.includes('.')) return;
+  }
+  state.calc += key;
+  $('calcDisplay').textContent=state.calc||'0';
+}
+
+function calcClear() {
+  state.calc='0';state.calcNew=true;
+  $('calcDisplay').textContent='0';
+}
+
+function calcBack() {
+  state.calc=state.calc.slice(0,-1)||'0';
+  $('calcDisplay').textContent=state.calc;
+}
+
+function calcEqual() {
+  try {
+    const result=safeCalculate(state.calc);
+    state.calc=String(result);
+    state.calcNew=true;
+    $('calcDisplay').textContent=state.calc;
+  } catch(e) {
+    $('calcDisplay').textContent='Error';
+  }
+}
+
+function safeCalculate(expression) {
+  const tokens=expression.match(/\d+(?:\.\d+)?|[+\-*/]/g);
+  if (!tokens || tokens.join('')!==expression.replace(/\s/g,'')) {
+    throw new Error('Invalid expression');
+  }
+
+  let pos=0;
+  function factor() {
+    if (tokens[pos]==='-') {pos++;return -factor();}
+    if (tokens[pos]==='+') {pos++;return factor();}
+    const t=tokens[pos++];
+    const n=Number(t);
+    if (!Number.isFinite(n)) throw new Error('Invalid number');
+    return n;
+  }
+  function term() {
+    let v=factor();
+    while (tokens[pos]==='*'||tokens[pos]==='/') {
+      const op=tokens[pos++];
+      const n=factor();
+      if (op==='/'&&n===0) throw new Error('Divide by zero');
+      v=op==='*'?v*n:v/n;
+    }
+    return v;
+  }
+  function sum() {
+    let v=term();
+    while (tokens[pos]==='+'||tokens[pos]==='-') {
+      const op=tokens[pos++];
+      const n=term();
+      v=op==='+'?v+n:v-n;
+    }
+    return v;
+  }
+
+  const result=sum();
+  if (pos!==tokens.length||!Number.isFinite(result)) throw new Error('Invalid');
+  return Math.round(result*10000)/10000;
+}
+
+/* ---------------- CAMERA BARCODE SCANNER ---------------- */
+
+let scannerStream=null;
+let scannerTimer=null;
+
+async function openScanner() {
+  if (!('BarcodeDetector' in window)) {
+    alert('เบราว์เซอร์นี้ไม่รองรับการสแกนบาร์โค้ดด้วยกล้อง กรุณาใช้ช่องค้นหาบาร์โค้ดแทน');
+    return;
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    alert('ไม่สามารถเปิดกล้องได้ กรุณาใช้ HTTPS');
+    return;
+  }
+
+  showModal('สแกนบาร์โค้ด',`
+    <video id="scannerVideo" autoplay playsinline></video>
+    <p class="small muted">วางบาร์โค้ดให้อยู่ในกรอบกล้อง</p>
+    <button class="btn red" onclick="stopScanner();hideModal()">ปิดกล้อง</button>
+  `);
+
+  try {
+    scannerStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'}},
+      audio:false
+    });
+    const video=$('scannerVideo');
+    video.srcObject=scannerStream;
+
+    const detector=new BarcodeDetector({
+      formats:[
+        'ean_13','ean_8','upc_a','upc_e',
+        'code_128','code_39','itf','qr_code'
+      ]
+    });
+
+    scannerTimer=setInterval(async()=>{
+      if (!video || video.readyState<2) return;
+      try {
+        const codes=await detector.detect(video);
+        if (codes.length) {
+          const value=codes[0].rawValue;
+          stopScanner();
+          hideModal();
+          barcodeFound(value);
+        }
+      } catch(e) {}
+    },350);
+  } catch(e) {
+    stopScanner();
+    hideModal();
+    alert('เปิดกล้องไม่ได้: '+e.message);
+  }
+}
+
+function stopScanner() {
+  if (scannerTimer) clearInterval(scannerTimer);
+  scannerTimer=null;
+  if (scannerStream) {
+    scannerStream.getTracks().forEach(t=>t.stop());
+  }
+  scannerStream=null;
+}
+
+function barcodeFound(value) {
+  const barcode=String(value).trim();
+  const match=state.data.barcodes.find(b=>
+    String(b.barcode)===barcode
+  );
+
+  if (!match) {
+    $('productSearch').value=barcode;
+    searchProducts();
+    alert('ไม่พบสินค้าในบาร์โค้ดนี้');
+    return;
+  }
+
+  const unit=state.data.units.find(u=>
+    String(u.id)===String(match.unitId)
+  );
+
+  const product=state.data.products.find(p=>
+    String(p.id)===String(match.productId)
+  );
+
+  if (!product) return alert('ไม่พบข้อมูลสินค้า');
+
+  addProduct(product.id,unit?{
+    unitName:unit.unitName,
+    factor:Number(unit.factor),
+    unitPrice:Number(unit.sellPrice)
+  }:{
+    unitName:match.unitName,
+    factor:Number(match.factor||1),
+    unitPrice:Number(product.sellPrice)
+  });
+}
+
+/* ---------------- PRODUCTS ---------------- */
+
+function renderProducts() {
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <div class="row between wrap">
+        <h2>รายการสินค้า</h2>
+        <button class="btn" onclick="productForm()">+ เพิ่มสินค้า</button>
+      </div>
+      <div class="field">
+        <input id="productAdminSearch" placeholder="ค้นหาชื่อ / SKU / บาร์โค้ด"
+          oninput="filterProductTable()">
+      </div>
+      <div class="table-wrap" id="productTable">${productTable()}</div>
+    </section>
+  `;
+}
+
+function productTable(list=activeProducts()) {
+  return `<table>
+    <thead><tr><th>สินค้า</th><th>SKU</th><th>ราคา</th><th>คงเหลือ</th></tr></thead>
+    <tbody>${list.map(p=>`
+      <tr>
+        <td>${escapeHtml(p.name)}</td>
+        <td>${escapeHtml(p.sku)}</td>
+        <td>฿${money(p.sellPrice)}</td>
+        <td>${stockOf(p.id)} ${escapeHtml(p.baseUnit)}</td>
+      </tr>
+    `).join('')}</tbody>
+  </table>`;
+}
+
+function filterProductTable() {
+  const q=$('productAdminSearch').value.toLowerCase();
+  const list=activeProducts().filter(p=>
+    [p.name,p.sku].join(' ').toLowerCase().includes(q)
+  );
+  $('productTable').innerHTML=productTable(list);
+}
+
+function productForm() {
+  showModal('เพิ่มสินค้า',`
+    <div class="field"><label>ชื่อสินค้า</label><input id="pName"></div>
+    <div class="field"><label>SKU / รหัสสินค้า</label><input id="pSku"></div>
+    <div class="field"><label>บาร์โค้ดหน่วยฐาน</label><input id="pBarcode"></div>
+    <div class="field"><label>หมวดหมู่</label><input id="pCategory" value="ทั่วไป"></div>
+    <div class="field"><label>หน่วยฐาน</label><input id="pUnit" value="ชิ้น"></div>
+    <div class="field"><label>ราคาขายต่อหน่วยฐาน</label><input id="pPrice" type="number" min="0"></div>
+    <div class="field"><label>สต็อกขั้นต่ำ</label><input id="pMin" type="number" min="0" value="0"></div>
+    <button class="btn" style="width:100%" onclick="saveProduct()">บันทึกสินค้า</button>
+  `);
+}
+
+async function saveProduct() {
+  try {
+    await api('saveProduct',{
+      name:$('pName').value,
+      sku:$('pSku').value,
+      barcode:$('pBarcode').value,
+      category:$('pCategory').value,
+      baseUnit:$('pUnit').value,
+      sellPrice:Number($('pPrice').value),
+      minStock:Number($('pMin').value)
+    });
+    hideModal();
+    await refreshData();
+    alert('เพิ่มสินค้าเรียบร้อย');
+  } catch(e) {alert(e.message);}
+}
+
+/* ---------------- RECEIVING ---------------- */
+
+function renderReceiving() {
+  const options=activeProducts().map(p=>
+    `<option value="${p.id}">${escapeHtml(p.name)}</option>`
+  ).join('');
+
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <h2>รับสินค้าเข้า</h2>
+      <div class="field"><label>ค้นหาสินค้า</label>
+        <input id="receiveSearch" placeholder="ชื่อหรือบาร์โค้ด"
+          oninput="filterReceiveProducts()">
+      </div>
+      <div class="field"><label>สินค้า</label>
+        <select id="receiveProduct">${options}</select>
+      </div>
+      <div class="three-col">
+        <div class="field"><label>จำนวนที่ซื้อ</label><input id="receiveQty" type="number" min="0.0001" value="1"></div>
+        <div class="field"><label>หน่วยซื้อ</label><input id="receiveUnit" value="ชิ้น"></div>
+        <div class="field"><label>จำนวนหน่วยฐานต่อหน่วยซื้อ</label><input id="receiveFactor" type="number" min="0.0001" value="1"></div>
+      </div>
+      <div class="three-col">
+        <div class="field"><label>ราคาซื้อต่อหน่วยซื้อ</label><input id="receiveCost" type="number" min="0"></div>
+        <div class="field"><label>วันหมดอายุ</label><input id="receiveExpiry" type="date"></div>
+        <div class="field"><label>ผู้จำหน่าย</label><input id="receiveSupplier"></div>
+      </div>
+      <div class="field"><label>หมายเหตุ</label><input id="receiveNote"></div>
+      <button class="btn" onclick="submitReceive()">บันทึกรับสินค้า</button>
+    </section>
+    <section class="card">
+      <h2>ประวัติรับสินค้า</h2>
+      ${receivingTable()}
+    </section>
+  `;
+}
+
+function filterReceiveProducts() {
+  const q=$('receiveSearch').value.toLowerCase();
+  const list=activeProducts().filter(p=>
+    [p.name,p.sku].join(' ').toLowerCase().includes(q)
+  );
+  $('receiveProduct').innerHTML=list.map(p=>
+    `<option value="${p.id}">${escapeHtml(p.name)}</option>`
+  ).join('');
+}
+
+async function submitReceive() {
+  try {
+    await api('receive',{
+      productId:$('receiveProduct').value,
+      quantity:Number($('receiveQty').value),
+      unitName:$('receiveUnit').value,
+      factor:Number($('receiveFactor').value),
+      unitCost:Number($('receiveCost').value),
+      expiryDate:$('receiveExpiry').value,
+      supplier:$('receiveSupplier').value,
+      note:$('receiveNote').value
+    });
+    alert('รับสินค้าเรียบร้อย');
+    await refreshData();
+    showPage('receiving');
+  } catch(e) {alert(e.message);}
+}
+
+function receivingTable() {
+  return `<div class="table-wrap"><table>
+    <tr><th>วันที่</th><th>สินค้า</th><th>จำนวน</th><th>ต้นทุน</th><th>เลขที่รับ</th></tr>
+    ${state.data.receiving.map(x=>`
+      <tr><td>${dateText(x.createdAt)}</td>
+      <td>${escapeHtml(x.productName)}</td>
+      <td>${x.quantity} ${escapeHtml(x.unitName)}</td>
+      <td>฿${money(x.totalCost)}</td><td>${escapeHtml(x.receiptNo)}</td></tr>
+    `).join('')}
+  </table></div>`;
+}
+
+/* ---------------- STOCK ---------------- */
+
+function renderStock() {
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <h2>ตรวจสอบสต็อก</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>สินค้า</th><th>คงเหลือ</th><th>หน่วย</th><th>ขั้นต่ำ</th><th>สถานะ</th></tr>
+          ${activeProducts().map(p=>{
+            const stock=stockOf(p.id);
+            const low=stock<=Number(p.minStock||0);
+            return `<tr>
+              <td>${escapeHtml(p.name)}</td>
+              <td>${stock}</td><td>${escapeHtml(p.baseUnit)}</td>
+              <td>${Number(p.minStock||0)}</td>
+              <td>${low?'<span class="status warn">ใกล้หมด</span>':'<span class="status">ปกติ</span>'}</td>
+            </tr>`;
+          }).join('')}
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+/* ---------------- RECENT SALES ---------------- */
+
+function renderRecent() {
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <h2>รายการขายล่าสุด</h2>
+      ${salesTable(state.data.sales)}
+    </section>
+  `;
+}
+
+function salesTable(list) {
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>เวลา</th><th>เลขที่บิล</th><th>ยอดสุทธิ</th><th>เงินสด</th><th>โอน</th><th>รายละเอียด</th></tr></thead>
+    <tbody>${list.map(s=>`
+      <tr>
+        <td>${dateText(s.createdAt)}</td>
+        <td>${escapeHtml(s.receiptNo)}</td>
+        <td>฿${money(s.net)}</td>
+        <td>฿${money(s.cash)}</td>
+        <td>฿${money(s.transfer)}</td>
+        <td><button class="btn secondary" onclick="viewSale('${s.id}')">ดู</button></td>
+      </tr>
+    `).join('')}</tbody>
+  </table></div>`;
+}
+
+async function viewSale(id) {
+  try {
+    const result=await api('saleDetail',{saleId:id});
+    showModal('รายละเอียดบิล '+result.sale.receiptNo,`
+      <p>วันที่: ${dateText(result.sale.createdAt)}</p>
+      ${salesItemTable(result.items)}
+      <h3>ยอดสุทธิ ฿${money(result.sale.net)}</h3>
+      <p>ต้นทุน ฿${money(result.sale.cost)}</p>
+      <p>กำไรขั้นต้น ฿${money(result.sale.grossProfit)}</p>
+      <button class="btn secondary" onclick="window.print()">พิมพ์หน้านี้</button>
+    `);
+  } catch(e) {alert(e.message);}
+}
+
+function salesItemTable(items) {
+  return `<table><tr><th>สินค้า</th><th>จำนวน</th><th>ราคา</th><th>รวม</th></tr>
+    ${items.map(x=>`<tr>
+      <td>${escapeHtml(x.productName)}</td>
+      <td>${x.quantity} ${escapeHtml(x.unitName)}</td>
+      <td>฿${money(x.unitPrice)}</td>
+      <td>฿${money(x.lineTotal)}</td>
+    </tr>`).join('')}</table>`;
+}
+
+/* ---------------- CASH MANAGEMENT ---------------- */
+
+function renderCash() {
+  const open=state.data.cashSessions.find(x=>x.status==='OPEN');
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <h2>รอบเงินสดประจำวัน</h2>
+      ${open?`
+        <span class="status">เปิดรอบอยู่</span>
+        <p class="muted small">เริ่ม ${dateText(open.openedAt)}</p>
+        <p>เงินสดตั้งต้น: <strong>฿${money(open.openingCash)}</strong></p>
+        <button class="btn secondary" onclick="cashMovementForm()">+ เงินสดเข้า / ออก</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <h3>ปิดยอดเงินสด</h3>
+        <div class="field"><label>เงินสดที่นับได้จริง</label><input id="countedCash" type="number" min="0"></div>
+        <div class="field"><label>หมายเหตุ</label><input id="cashCloseNote"></div>
+        <h3>นับธนบัตรและเหรียญ (ถ้าต้องการ)</h3>
+        <div class="three-col">
+          ${[1000,500,100,50,20,10,5,2,1].map(v=>`
+            <div class="field"><label>฿${v}</label><input type="number" min="0" value="0" id="denom${v}"></div>
+          `).join('')}
+        </div>
+        <button class="btn green" onclick="closeCash()">ยืนยันปิดยอด</button>
+      `:`
+        <p class="muted">ยังไม่มีรอบเงินสดที่เปิดอยู่</p>
+        <div class="field"><label>เงินสดตั้งต้น</label><input id="openingCash" type="number" min="0" value="0"></div>
+        <button class="btn" onclick="openCash()">เปิดรอบเงินสด</button>
+      `}
+    </section>
+    <section class="card">
+      <h2>ประวัติการเปิด/ปิดยอด</h2>
+      ${cashSessionTable()}
+    </section>
+  `;
+}
+
+async function openCash() {
+  try {
+    await api('cashOpen',{openingCash:Number($('openingCash').value)});
+    await refreshData();
+    showPage('cash');
+  } catch(e) {alert(e.message);}
+}
+
+function cashMovementForm() {
+  showModal('บันทึกเงินสดเข้า/ออก',`
+    <div class="field"><label>ประเภท</label>
+      <select id="moveType"><option value="IN">เงินสดเข้า</option><option value="OUT">เงินสดออก</option></select>
+    </div>
+    <div class="field"><label>จำนวนเงิน</label><input id="moveAmount" type="number" min="0.01"></div>
+    <div class="field"><label>เหตุผล</label><input id="moveReason"></div>
+    <button class="btn" onclick="saveCashMove()">บันทึก</button>
+  `);
+}
+
+async function saveCashMove() {
+  try {
+    await api('cashMove',{
+      type:$('moveType').value,
+      amount:Number($('moveAmount').value),
+      reason:$('moveReason').value
+    });
+    hideModal();await refreshData();showPage('cash');
+  } catch(e) {alert(e.message);}
+}
+
+async function closeCash() {
+  const counted=Number($('countedCash').value);
+  if (!Number.isFinite(counted)||counted<0) return alert('กรอกเงินที่นับได้ให้ถูกต้อง');
+
+  const denominations=[1000,500,100,50,20,10,5,2,1].map(v=>({
+    denomination:v,
+    quantity:Number($('denom'+v).value||0)
+  }));
+
+  if (!confirm('ยืนยันปิดยอดเงินสด?')) return;
+
+  try {
+    const result=await api('cashClose',{
+      countedCash:counted,
+      note:$('cashCloseNote').value,
+      denominations:denominations
+    });
+    alert(
+      'ปิดยอดแล้ว\nเงินที่ควรมี ฿'+money(result.expected)+
+      '\nเงินที่นับได้ ฿'+money(result.counted)+
+      '\nส่วนต่าง ฿'+money(result.variance)
+    );
+    await refreshData();showPage('cash');
+  } catch(e) {alert(e.message);}
+}
+
+function cashSessionTable() {
+  return `<div class="table-wrap"><table>
+    <tr><th>วันที่</th><th>เงินตั้งต้น</th><th>เงินที่ควรมี</th><th>นับจริง</th><th>ส่วนต่าง</th><th>สถานะ</th></tr>
+    ${state.data.cashSessions.map(x=>`
+      <tr><td>${dateText(x.openedAt)}</td>
+      <td>฿${money(x.openingCash)}</td>
+      <td>฿${money(x.expectedCash)}</td>
+      <td>฿${money(x.countedCash)}</td>
+      <td>฿${money(x.variance)}</td>
+      <td>${x.status==='OPEN'?'เปิดอยู่':'ปิดแล้ว'}</td></tr>
+    `).join('')}
+  </table></div>`;
+}
+
+/* ---------------- REPORTS ---------------- */
+
+function renderReports() {
+  const sales=state.data.sales.filter(s=>s.status==='POSTED');
+  const gross=sales.reduce((s,x)=>s+Number(x.gross||0),0);
+  const discounts=sales.reduce((s,x)=>s+Number(x.discount||0),0);
+  const net=sales.reduce((s,x)=>s+Number(x.net||0),0);
+  const cost=sales.reduce((s,x)=>s+Number(x.cost||0),0);
+  const grossProfit=net-cost;
+  const expenses=state.data.expenses.reduce((s,x)=>s+Number(x.amount||0),0);
+  const netProfit=grossProfit-expenses;
+
+  $('pageContent').innerHTML=`
+    <section class="stats">
+      ${statCard('ยอดขายก่อนส่วนลด','฿'+money(gross),'🧾')}
+      ${statCard('ยอดขายสุทธิ','฿'+money(net),'💰')}
+      ${statCard('ต้นทุนขาย FIFO','฿'+money(cost),'📦')}
+      ${statCard('กำไรขั้นต้น','฿'+money(grossProfit),'📈')}
+    </section>
+    <section class="card">
+      <h2>สรุปผลประกอบการจากข้อมูลที่โหลด</h2>
+      <div class="row between"><span>ยอดขายรวม</span><strong>฿${money(gross)}</strong></div>
+      <div class="row between"><span>ส่วนลด</span><strong>฿${money(discounts)}</strong></div>
+      <div class="row between"><span>ยอดขายสุทธิ</span><strong>฿${money(net)}</strong></div>
+      <div class="row between"><span>ต้นทุนขาย</span><strong>฿${money(cost)}</strong></div>
+      <div class="row between"><span>กำไรขั้นต้น</span><strong>฿${money(grossProfit)}</strong></div>
+      <div class="row between"><span>ค่าใช้จ่ายที่บันทึก</span><strong>฿${money(expenses)}</strong></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+      <div class="row between"><h3>กำไรสุทธิ</h3><div class="total">฿${money(netProfit)}</div></div>
+      <p class="small muted">หมายเหตุ: รายงานนี้รวมข้อมูลที่โหลดมา ไม่ใช่รายงานภาษี และยังไม่รวมการคืนสินค้า/ปรับต้นทุนย้อนหลัง</p>
+    </section>
+    <section class="card">
+      <h2>ค่าใช้จ่าย</h2>
+      <div class="three-col">
+        <div class="field"><label>หมวดหมู่</label><input id="expCategory" value="ทั่วไป"></div>
+        <div class="field"><label>รายละเอียด</label><input id="expDescription"></div>
+        <div class="field"><label>จำนวนเงิน</label><input id="expAmount" type="number" min="0"></div>
+      </div>
+      <div class="field"><label>ช่องทางชำระ</label>
+        <select id="expMethod"><option value="CASH">เงินสด</option><option value="TRANSFER">โอน</option></select>
+      </div>
+      <button class="btn" onclick="saveExpense()">บันทึกค่าใช้จ่าย</button>
+      <hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+      ${expenseTable()}
+    </section>
+  `;
+}
+
+async function saveExpense() {
+  try {
+    await api('expense',{
+      category:$('expCategory').value,
+      description:$('expDescription').value,
+      amount:Number($('expAmount').value),
+      paymentMethod:$('expMethod').value
+    });
+    await refreshData();showPage('reports');
+  } catch(e) {alert(e.message);}
+}
+
+function expenseTable() {
+  return `<div class="table-wrap"><table>
+    <tr><th>วันที่</th><th>รายการ</th><th>ช่องทาง</th><th>จำนวน</th></tr>
+    ${state.data.expenses.map(x=>`
+      <tr><td>${dateText(x.createdAt)}</td>
+      <td>${escapeHtml(x.description)}</td>
+      <td>${escapeHtml(x.paymentMethod)}</td>
+      <td>฿${money(x.amount)}</td></tr>
+    `).join('')}
+  </table></div>`;
+}
+
+/* ---------------- AUDIT LOG ---------------- */
+
+function renderAudit() {
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <h2>ประวัติการแก้ไขและรายการสำคัญ</h2>
+      <p class="small muted">รายการที่บันทึกจากระบบ เช่น เพิ่มสินค้า รับสินค้า ขายสินค้า ปรับสต็อก และปิดยอดเงินสด</p>
+      <div class="table-wrap"><table>
+        <tr><th>วันเวลา</th><th>การกระทำ</th><th>ประเภท</th><th>รหัส</th><th>เหตุผล</th></tr>
+        ${state.data.audit.map(x=>`
+          <tr>
+            <td>${dateText(x.createdAt)}</td>
+            <td>${escapeHtml(x.action)}</td>
+            <td>${escapeHtml(x.entity)}</td>
+            <td>${escapeHtml(x.entityId)}</td>
+            <td>${escapeHtml(x.reason)}</td>
+          </tr>
+        `).join('')}
+      </table></div>
+    </section>
+  `;
+}
+
+/* ---------------- FUEL ---------------- */
+
+function renderFuel() {
+  const open=state.data.fuelRounds.find(x=>x.status==='OPEN');
+
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <h2>ระบบจัดการน้ำมัน</h2>
+      ${open?`
+        <span class="status">กำลังขายรอบปัจจุบัน</span>
+        <p>ยอดซื้อ ฿${money(open.purchaseAmount)} · ${open.liters} ลิตร</p>
+        <p>ต้นทุนต่อลิตร ฿${money(open.costPerLiter)}</p>
+        <p>ยอดขายสะสม ฿${money(open.salesTotal)} (${open.salesCount} ครั้ง)</p>
+        <div class="field"><label>ยอดขายครั้งนี้ (บาท)</label><input id="fuelSellAmount" type="number" min="0"></div>
+        <button class="btn" onclick="fuelSell()">บันทึกการขายน้ำมัน</button>
+        <button class="btn red" onclick="fuelClose()" style="margin-left:8px">ปิดรอบน้ำมัน</button>
+      `:`
+        <p class="muted">ไม่มีรอบน้ำมันที่เปิดอยู่</p>
+        <div class="two-col">
+          <div class="field"><label>เงินที่ซื้อ (บาท)</label><input id="fuelBuyAmount" type="number" min="0"></div>
+          <div class="field"><label>ปริมาณที่ซื้อ (ลิตร)</label><input id="fuelBuyLiters" type="number" min="0.01"></div>
+        </div>
+        <button class="btn" onclick="fuelBuy()">เริ่มรอบน้ำมัน</button>
+      `}
+    </section>
+    <section class="card">
+      <h2>ประวัติรอบน้ำมัน</h2>
+      <div class="table-wrap"><table>
+        <tr><th>วันที่ซื้อ</th><th>เงินซื้อ</th><th>ลิตร</th><th>ยอดขาย</th><th>ผลต่าง</th><th>สถานะ</th></tr>
+        ${state.data.fuelRounds.map(x=>`
+          <tr><td>${dateText(x.createdAt)}</td>
+          <td>฿${money(x.purchaseAmount)}</td>
+          <td>${x.liters}</td><td>฿${money(x.salesTotal)}</td>
+          <td>฿${money(x.difference)}</td><td>${escapeHtml(x.status)}</td></tr>
+        `).join('')}
+      </table></div>
+    </section>
+  `;
+}
+
+async function fuelBuy() {
+  try {
+    await api('fuelBuy',{
+      purchaseAmount:Number($('fuelBuyAmount').value),
+      liters:Number($('fuelBuyLiters').value)
+    });
+    await refreshData();showPage('fuel');
+  } catch(e) {alert(e.message);}
+}
+
+async function fuelSell() {
+  try {
+    await api('fuelSell',{amount:Number($('fuelSellAmount').value)});
+    await refreshData();showPage('fuel');
+  } catch(e) {alert(e.message);}
+}
+
+async function fuelClose() {
+  if (!confirm('ยืนยันปิดรอบน้ำมัน?')) return;
+  try {
+    const r=await api('fuelClose');
+    alert('ปิดรอบแล้ว\nยอดขาย ฿'+money(r.salesTotal)+
+      '\nเงินซื้อ ฿'+money(r.purchaseAmount)+
+      '\nผลต่าง ฿'+money(r.difference));
+    await refreshData();showPage('fuel');
+  } catch(e) {alert(e.message);}
+}
+
+/* ---------------- SETTINGS ---------------- */
+
+function renderSettings() {
+  $('pageContent').innerHTML=`
+    <section class="card">
+      <h2>เปลี่ยน PIN</h2>
+      <div class="field"><label>PIN เดิม</label><input id="oldPin" type="password" maxlength="8" inputmode="numeric"></div>
+      <div class="field"><label>PIN ใหม่ 8 หลัก</label><input id="newPin" type="password" maxlength="8" inputmode="numeric"></div>
+      <button class="btn" onclick="changePin()">เปลี่ยน PIN</button>
+    </section>
+    <section class="card">
+      <h2>ข้อมูลระบบ</h2>
+      <p>ชื่อระบบ: แมวเหมียว POS</p>
+      <p>Backend: Google Apps Script</p>
+      <p>Database: Google Sheets</p>
+      <p class="small muted">URL และ PIN จะไม่ถูกบันทึกลง localStorage</p>
+    </section>
+  `;
+}
+
+async function changePin() {
+  try {
+    await api('changePin',{
+      oldPin:$('oldPin').value,
+      newPin:$('newPin').value
+    });
+    alert('เปลี่ยน PIN สำเร็จ กรุณาเข้าสู่ระบบใหม่');
+    logout();
+  } catch(e) {alert(e.message);}
+}
+
+/* ---------------- MODAL / HELPERS ---------------- */
+
+function showModal(title,html) {
+  $('modalTitle').textContent=title;
+  $('modalContent').innerHTML=html;
+  $('modalBackdrop').classList.remove('hidden');
+}
+
+function hideModal() {
+  stopScanner();
+  $('modalBackdrop').classList.add('hidden');
+}
+
+function closeModal(event) {
+  if (event.target===$('modalBackdrop')) hideModal();
+}
+
+function dateText(value) {
+  if (!value) return '-';
+  const d=new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleString('th-TH');
+}
+
+/* ---------------- STARTUP ---------------- */
+
+document.addEventListener('keydown',event=>{
+  if (event.key==='Enter' && $('loginScreen').style.display!=='none') {
+    login();
+  }
+});
+
+</script>
+</body>
+</html>
