@@ -6,7 +6,7 @@ window.POS_CONFIG = Object.freeze({
 
   STORE_NAME: "ร้านชำแมวเหมียว",
 
-  API_URL: "https://script.google.com/macros/s/AKfycbzAK6ZE4qW3o6J4J4v1kH9w32zOeiuWqJc_NZumb3Ac2VX_B25wyBtHMdf5egKgAsfRww/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbztzzznab-ndRHMzDavesvBUtAyX3UESwHiiNTRIshk8PL149MtiyiipF4GAXQpQ59rjg/exec",
 
   CURRENCY: "THB",
 
