@@ -39,7 +39,7 @@ h2{font-size:23px;color:#ffdb80;text-shadow:2px 2px #39294c;margin:18px 0 8px}
 #list button:before{content:'▣ ';color:#b27639}
 #cart{background:#fff0c9;border-style:double;border-width:6px}
 #cart h2{color:#6c3e2e;text-shadow:none;border-top:3px dashed #b68a56;padding-top:8px}
-#stock,#fuel,#book,#sale{background:#493652;border:5px solid #241b36;padding:14px;box-shadow:6px 6px 0 #0b0b18}
+#stock,#fuel,#book,#sale,#dashboard{background:#493652;border:5px solid #241b36;padding:14px;box-shadow:6px 6px 0 #0b0b18}
 #stock label{display:block;color:#ffe7b0}
 #table button,#debts button{background:#f5dfad;color:#38283b;text-align:left}
 #round{background:#f4d89b}
@@ -50,14 +50,14 @@ details summary{cursor:pointer;color:#70412e}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #void{background:#9e4148;color:white}
 #stop{max-width:520px;display:block;margin:8px auto}
-@media(min-width:760px){body{padding:28px 24px 60px}#app>nav{grid-template-columns:repeat(4,1fr)}#sale .flex:first-child{max-width:760px}#list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#stock,#fuel,#book,#sale{padding:20px}#head{font-size:21px}}
-@media(max-width:520px){body{padding:14px 10px 34px}#app>nav{gap:5px;padding:7px}#app>nav button{font-size:15px;min-height:50px;padding:6px 2px}.flex{gap:5px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#stock,#fuel,#book,#sale{padding:9px}#login{padding:18px}}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.calc-grid button{min-height:44px;margin:0;background:#d8bd88;color:#39283b}.calc-grid button.op{background:#bd8549;color:#fff}.calc-grid button.eq{background:#548b52;color:white}.calc-display{background:#211b35;color:#ffe29a;padding:12px;text-align:right;font:18px monospace;min-height:48px;border:3px solid #b77a4c;overflow-wrap:anywhere}.chart-row{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;margin:9px 0}.chart-label{font-size:14px}.bar-stack{display:flex;height:17px;background:#e7d2a5;min-width:0}.bar{height:100%;min-width:0}.bar.cash{background:#548b52}.bar.transfer{background:#597eaa}.bar.profit{background:#d69b45}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}.chart-legend span:before{content:'■ ';color:var(--swatch)}.cash-count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.cash-count label{font-size:15px}.cash-count input{margin-top:2px}.metric{background:#f4d89b;padding:10px;border:3px solid #67434a;color:#38283b}.metric b{display:block;font-size:21px}
+@media(min-width:760px){body{padding:28px 24px 60px}#app>nav{grid-template-columns:repeat(4,1fr)}#sale .flex:first-child{max-width:760px}#list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#stock,#fuel,#book,#sale,#dashboard{padding:20px}#head{font-size:21px}}
+@media(max-width:520px){body{padding:14px 10px 34px}#app>nav{gap:5px;padding:7px}#app>nav button{font-size:15px;min-height:50px;padding:6px 2px}.flex{gap:5px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#stock,#fuel,#book,#sale,#dashboard{padding:9px}#login{padding:18px}}
 </style></head><body>
 
 <section id="login">
   <h1>CAT TOWN<br>ร้านชำแมวเหมียว</h1><p style="color:#ffe5b1;font-size:20px">🏰 ร้านไอเทมประจำหมู่บ้าน 🐾</p>
-  <input id="url" placeholder="ลิงก์ Apps Script (ลงท้าย /exec)">
-  <input id="pin" type="password" placeholder="PIN">
+  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="ใส่ PIN เพื่อเข้าใช้งาน">
   <button id="enter" class="y">เข้าร้าน</button>
 </section>
 
@@ -65,7 +65,7 @@ details summary{cursor:pointer;color:#70412e}
   <div class="card" style="text-align:center;background:#76513f;color:#fff0c9;border-color:#211a34;font-size:20px">🏰 CAT TOWN MARKET 🏰<br><span style="font-size:15px">ร้านไอเทมของนักผจญภัย • ยินดีต้อนรับ!</span><br>🐱 🧺 🪙 🐾</div>
   <div class="card" id="head"></div>
   <button id="retry" class="r" hidden>มีรายการค้าง แตะเพื่อส่งอีกครั้ง</button>
-  <nav><button data-tab="sale" class="y">🛒 ร้านค้า</button><button data-tab="stock">📦 คลังไอเทม</button><button data-tab="fuel">⛽ น้ำมัน</button><button data-tab="book">📜 บัญชี</button></nav>
+  <nav><button data-tab="sale" class="y">🛒 ร้านค้า</button><button data-tab="stock">📦 คลังไอเทม</button><button data-tab="fuel">⛽ น้ำมัน</button><button data-tab="book">📜 บัญชี</button><button data-tab="dashboard">📊 Dashboard</button></nav>
   <div id="reader"></div>
   <button id="stop" class="r" hidden>ปิดกล้อง</button>
 
@@ -74,9 +74,27 @@ details summary{cursor:pointer;color:#70412e}
     <select id="cat"></select>
     <div class="grid" id="list"></div>
     <div class="card" id="cart"></div>
-    <input id="cust" placeholder="ชื่อลูกค้า (เฉพาะเชื่อ)">
-    <input id="got" type="number" inputmode="decimal" placeholder="รับเงินสดมา">
-    <div class="flex"><button class="g" data-pay="เงินสด">เงินสด</button><button class="g" data-pay="โอน">โอน</button><button class="r" data-pay="เชื่อ">เชื่อ</button></div>
+    <details class="card" style="background:#f4d89b" id="calculator">
+      <summary><b>🧮 เครื่องคิดเลขร้านค้า</b> · เปิด/ปิดได้โดยไม่ล้างตะกร้า</summary>
+      <div id="calcDisplay" class="calc-display">0</div>
+      <div class="calc-grid" style="margin-top:7px">
+        <button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button class="op" data-calc="÷">÷</button>
+        <button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button class="op" data-calc="×">×</button>
+        <button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button class="op" data-calc="−">−</button>
+        <button data-calc="0">0</button><button data-calc=".">.</button><button class="op" data-calc="C">C</button><button class="op" data-calc="+">+</button>
+        <button data-calc="%">%</button><button data-calc="⌫">⌫</button><button class="eq" style="grid-column:span 2" data-calc="=">=</button>
+      </div>
+      <div class="flex"><button data-calc="use" class="g">ใช้ผลลัพธ์เป็นยอดเงินสดรับ</button><button data-calc="copy">คัดลอกผลลัพธ์</button></div>
+    </details>
+    <div class="card" style="background:#f4d89b">
+      <h3>💰 รับชำระเงิน</h3>
+      <div class="flex"><label>เงินสดที่ชำระ<input id="cashPay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>เงินโอนที่ชำระ<input id="transferPay" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label></div>
+      <label>รับเงินสดจากลูกค้า (ก่อนทอน)<input id="got" type="number" min="0" step="0.01" inputmode="decimal" placeholder="จำนวนเงินที่รับจริง"></label>
+      <label>เลขอ้างอิงการโอน (ถ้ามี)<input id="bankRef" placeholder="เลขอ้างอิง / หมายเหตุ"></label>
+      <input id="cust" placeholder="ชื่อลูกค้า (กรณีมียอดค้าง)">
+      <div id="payPreview" style="font-weight:bold">เงินที่ยังขาด: 0.00 ฿</div>
+      <button class="g" data-pay="confirm">ยืนยันรับชำระและออกบิล</button>
+    </div>
     <button id="void" hidden>ยกเลิกบิลล่าสุด</button>
   </section>
 
@@ -92,6 +110,7 @@ details summary{cursor:pointer;color:#70412e}
     <h2>🎁 รับไอเทมเข้าคลัง (บาร์โค้ดด้านบน)</h2>
     <input id="qty" type="number" placeholder="จำนวนชิ้น (รวมของแถม)">
     <input id="full" type="number" placeholder="ราคาเต็มทั้งล็อต">
+    <select id="stockPayMethod"><option>เงินสด</option><option>โอน</option></select>
     <input id="disc" type="number" placeholder="ส่วนลด">
     <label>วันหมดอายุ (ไม่มีให้เว้น)<input id="exp" type="date"></label>
     <div id="unit" class="card"></div>
@@ -106,7 +125,7 @@ details summary{cursor:pointer;color:#70412e}
   </section>
   <section id="fuel" hidden>
     <div class="card" id="round"></div>
-    <div id="fnew"><input id="fcost" type="number" placeholder="ซื้อน้ำมันกี่บาท"><input id="fliter" type="number" placeholder="ได้กี่ลิตร"><button id="fbuy" class="g">เปิดรอบใหม่</button></div>
+    <div id="fnew"><input id="fcost" type="number" placeholder="ซื้อน้ำมันกี่บาท"><select id="foilMethod"><option>เงินสด</option><option>โอน</option></select><input id="fliter" type="number" placeholder="ได้กี่ลิตร"><button id="fbuy" class="g">เปิดรอบใหม่</button></div>
     <div id="fopen">
       <select id="fmethod"><option>เงินสด</option><option>โอน</option><option>เชื่อ</option></select>
       <input id="fcust" placeholder="ชื่อลูกค้า (เฉพาะเชื่อ)">
@@ -119,19 +138,60 @@ details summary{cursor:pointer;color:#70412e}
   </section>
   <section id="book" hidden>
     <h2>📜 บันทึกค่าใช้จ่ายกิลด์ (ไม่รวมซื้อของมาขาย)</h2>
-    <input id="etitle" placeholder="รายการ"><input id="eamt" type="number" placeholder="จำนวนเงิน"><button id="esave" class="g">บันทึกรายจ่าย</button>
+    <input id="etitle" placeholder="รายการ"><input id="eamt" type="number" placeholder="จำนวนเงิน"><select id="emethod"><option>เงินสด</option><option>โอน</option></select><button id="esave" class="g">บันทึกรายจ่าย</button>
     <h2>🪙 ลูกหนี้ประจำหมู่บ้าน</h2><div id="debts"></div>
     <input id="dname" placeholder="แตะชื่อลูกหนี้ด้านบน" readonly><input id="damt" type="number" placeholder="รับชำระกี่บาท">
     <select id="dmethod"><option>เงินสด</option><option>โอน</option></select><button id="dpay" class="g">รับชำระหนี้</button>
-    <h2>🏆 สรุปผลประกอบการ</h2><div id="reports"></div>
+    <h2>🪙 ระบบนับเงินสด · Cash Drawer</h2>
+    <div class="card" style="background:#f4d89b">
+      <div id="shiftStatus">กำลังตรวจสอบกะเงินสด...</div>
+      <label>เงินสดต้นกะ (บาท)<input id="openingCash" type="number" min="0" step="0.01" value="0"></label>
+      <input id="shiftNote" placeholder="หมายเหตุเปิดกะ (ถ้ามี)">
+      <button id="openShift" class="g">🔓 เปิดกะเงินสด</button>
+      <hr>
+      <b>นับธนบัตรและเหรียญ</b>
+      <div class="cash-count" id="cashDenoms"></div>
+      <div class="metric" style="margin-top:8px">เงินสดที่นับได้<b id="countedCash">0.00 ฿</b></div>
+      <div id="cashExpected" style="margin:8px 0;font-weight:bold">เงินสดที่ควรมี: -</div>
+      <input id="closeNote" placeholder="หมายเหตุปิดกะ / เงินขาดเกิน">
+      <button id="closeShift" class="r">🔒 ปิดกะและบันทึกผลนับเงิน</button>
+    </div>
+    <h2>🏆 รายงานการเงินและผลประกอบการ</h2>
+    <div class="card" style="background:#f4d89b">
+      <label>ประเภทรายงาน<select id="periodType"><option value="day">รายวัน</option><option value="month">รายเดือน</option><option value="year">รายปี</option></select></label>
+      <label>เลือกวันที่อ้างอิง<input id="periodDate" type="date"></label>
+      <button id="loadReport" class="y">เรียกดูรายงาน</button>
+    </div>
+    <div id="reports"></div><div id="reportTable"></div>
+  </section>
+  <section id="dashboard" hidden>
+    <h2>📊 กระดานกิลด์ · Financial Dashboard</h2>
+    <div class="card" style="background:#f4d89b">
+      <label>ช่วงเวลารายงาน<select id="dashPeriodType"><option value="day">รายวัน</option><option value="month">รายเดือน</option><option value="year">รายปี</option></select></label>
+      <label>วันที่อ้างอิง<input id="dashPeriodDate" type="date"></label>
+      <button id="loadDashboard" class="y">อัปเดต Dashboard</button>
+    </div>
+    <div id="dashMetrics" class="grid"></div>
+    <div class="card" style="background:#f4d89b;color:#38283b">
+      <h3>📈 กราฟเงินรับและกำไร</h3>
+      <div class="chart-legend"><span style="--swatch:#548b52">เงินสดรับ</span><span style="--swatch:#597eaa">เงินโอนรับ</span><span style="--swatch:#d69b45">กำไรสุทธิ</span></div>
+      <div id="financeChart"></div>
+    </div>
+    <div class="card" style="background:#f4d89b;color:#38283b">
+      <h3>💸 กราฟรายรับเทียบรายจ่าย</h3>
+      <div id="incomeChart"></div>
+    </div>
   </section>
 </main>
 
 <script>
+// CONFIG สำหรับตั้งค่าหน้าเว็บบน GitHub Pages (ใส่ URL ของ Apps Script ที่ลงท้ายด้วย /exec)
+const CONFIG = { API_URL: 'ใส่_URL_ของ_Google_Apps_Script_ที่ลงท้ายด้วย_exec' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const localDate = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 let db, pin, busy, scanner, billId, lotId, adjId, lastBill;
 let cart = JSON.parse(store('cart') || '{}');
 let pending = JSON.parse(store('pending') || 'null'), reports = [];
@@ -139,7 +199,8 @@ const setPending = p => { pending = p; store('pending', JSON.stringify(p)); $('r
 $('retry').hidden = !pending;
 const find = c => db.products.find(p => p.code === c);
 const total = () => Object.entries(cart).reduce((t, [c, n]) => t + (find(c)?.price || 0) * n, 0);
-$('url').value = store('url') || '';
+$('periodDate').value = localDate();
+$('dashPeriodDate').value = localDate();
 
 async function api(action, data) {
   if (busy) return false;
@@ -149,7 +210,7 @@ async function api(action, data) {
   busy = true; document.body.style.cursor = 'wait';
   document.querySelectorAll('button').forEach(b => b.disabled = true);
   try {
-    const res = await fetch($('url').value.trim(), { method: 'POST', body: JSON.stringify({ pin, action, data }) });
+    const res = await fetch(CONFIG.API_URL.trim(), { method: 'POST', body: JSON.stringify({ pin, action, data }) });
     const out = await res.json();
     if (write && !out.retry) setPending(null);
     if (!out.ok) throw new Error(out.error);
@@ -188,13 +249,15 @@ function drawExtra() {
   $('round').innerHTML = f ? `ทุน ${f.cost}฿ (${f.liters} ลิตร)<br>ขายได้ ${f.sold}฿<br>${f.sold < f.cost ? 'ยังไม่คืนทุน ' + (f.cost - f.sold) : 'กำไรแล้ว ' + (f.sold - f.cost)}฿` : 'ยังไม่มีรอบที่เปิดอยู่';
   $('history').innerHTML = db.history.map(h => `<div class="card">รอบ ${h.no}: ทุน ${h.cost}฿ ขาย ${h.sold}฿ กำไร ${h.profit}฿</div>`).join('');
   $('debts').innerHTML = db.debts.map(x => `<button data-debt="${esc(x.name)}">${esc(x.name)} ${x.amount < 0 ? "เครดิตคงเหลือ" : "ค้าง"} ${Math.abs(x.amount).toFixed(2)}฿</button>`).join('') || 'ไม่มีหนี้ค้าง';
-  $('reports').innerHTML = reports.map(([title, r, monthly]) => `<details class="card"${monthly ? '' : ' open'}><summary><b>${title}</b></summary>` + Object.entries(r).map(([k, v]) => `${k}: ${v.toFixed(2)}฿`).join('<br>') + '</details>').join('');
+  $('reports').innerHTML = reports.map(([title, r]) => `<details class="card" open><summary><b>${esc(title)}</b></summary>` + Object.entries(r).map(([k, v]) => `<div class="flex"><span>${esc(k)}</span><b>${Number(v).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})} ฿</b></div>`).join('') + '</details>').join('');
+  renderShift(); renderDashboard();
+  $('reportTable').innerHTML = db.table?.length ? `<div class="card"><h3>รายละเอียดแยกตาม ${$('periodType').value === 'year' ? 'เดือน' : 'วัน'}</h3><div style="overflow:auto"><table><tr><th>งวด</th><th>ยอดขาย</th><th>สด</th><th>โอน</th><th>จ่าย</th><th>กำไรขั้นต้น</th><th>กำไรสุทธิ</th></tr>${db.table.map(r=>`<tr>${r.map(v=>`<td>${typeof v === 'number' ? v.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}) : esc(v)}</td>`).join('')}</tr>`).join('')}</table></div></div>` : '';
 }
 
 const ids = {};
 async function send(action, data, clear = []) {
   const key = action + JSON.stringify(data);
-  ids[key] = ids[key] || uid();
+  ids[key] = data.id || ids[key] || uid();
   if (!await api(action, { ...data, id: ids[key] })) return;
   delete ids[key];
   clear.forEach(i => $(i).value = '');
@@ -218,9 +281,86 @@ function drawCart() {
   for (const c in cart) if (!find(c)) delete cart[c];
   store('cart', JSON.stringify(cart));
   const got = +$('got').value;
+  if ($('cashPay') && !$('cashPay').value && !$('transferPay').value && total() > 0) $('cashPay').value = total().toFixed(2);
   $('cart').innerHTML = Object.entries(cart).map(([c, n]) =>
     `<div class="flex"><span style="flex:1">${esc(find(c).name)} x${n}</span><button style="width:64px" data-del="${esc(c)}">-1</button></div>`).join('')
-    + `<h2>รวม ${total().toFixed(2)}฿</h2>` + (got ? `ทอน ${(got - total()).toFixed(2)}฿` : '');
+    + `<h2>รวม ${total().toFixed(2)}฿</h2>` + (got ? `ทอน ${(got - (+$('cashPay').value || 0)).toFixed(2)}฿` : '');
+  if ($('payPreview')) { const paid = (+$('cashPay').value || 0) + (+$('transferPay').value || 0); $('payPreview').textContent = paid >= total() ? 'รับครบแล้ว' : 'ยอดค้าง ' + (total()-paid).toFixed(2) + ' ฿'; }
+}
+
+
+async function loadReports() {
+  const date = $('periodDate').value || localDate();
+  const type = $('periodType').value;
+  const period = type === 'year' ? date.slice(0,4) : type === 'month' ? date.slice(0,7) : date;
+  const month = date.slice(0,7);
+  if (await api('report', { period, month, pie: period })) render();
+}
+
+// เครื่องคิดเลขแยกจากตะกร้าสินค้า
+let calcExpr = '', calcResult = 0, calcFresh = true;
+function calcShow(v) { $('calcDisplay').textContent = String(v); }
+function calcPress(k) {
+  if (k === 'C') { calcExpr = ''; calcResult = 0; calcFresh = true; return calcShow('0'); }
+  if (k === '⌫') { calcExpr = calcExpr.slice(0, -1); return calcShow(calcExpr || '0'); }
+  if (k === 'use') { if (Number.isFinite(calcResult) && calcResult >= 0) { $('got').value = calcResult.toFixed(2); drawCart(); } return; }
+  if (k === 'copy') { navigator.clipboard?.writeText(String(calcResult)).then(()=>alert('คัดลอกแล้ว')).catch(()=>alert('ผลลัพธ์: '+calcResult)); return; }
+  if (k === '=') {
+    try {
+      const safe = calcExpr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/%/g,'/100');
+      if (!/^[0-9+*/().\- ]+$/.test(safe)) throw Error('invalid');
+      // Evaluate only the calculator's validated arithmetic expression.
+      calcResult = Function('"use strict";return (' + safe + ')')();
+      if (!Number.isFinite(calcResult)) throw Error('invalid');
+      calcResult = Math.round((calcResult + Number.EPSILON) * 100) / 100;
+      calcExpr = String(calcResult); calcFresh = true; return calcShow(calcResult);
+    } catch (e) { calcShow('คำนวณไม่ได้'); calcExpr = ''; calcFresh = true; return; }
+  }
+  if (k === '%') { calcExpr += '%'; }
+  else if ('+−×÷'.includes(k)) { calcExpr += k; calcFresh = false; }
+  else { if (calcFresh && /[0-9.]/.test(k)) calcExpr = ''; calcExpr += k; calcFresh = false; }
+  calcShow(calcExpr || '0');
+}
+
+const DENOMS = [1000,500,100,50,20,10,5,2,1];
+function initCashDenoms() {
+  $('cashDenoms').innerHTML = DENOMS.map(v => `<label>${v >= 20 ? 'ธนบัตร' : 'เหรียญ'} ${v} บาท<input type="number" min="0" step="1" inputmode="numeric" data-denom="${v}" value="0"></label>`).join('');
+}
+function countCash() { return [...document.querySelectorAll('[data-denom]')].reduce((sum, el) => sum + Math.max(0, Math.floor(+el.value || 0)) * Number(el.dataset.denom), 0); }
+function renderShift() {
+  if (!$('shiftStatus')) return;
+  if (db.shift) {
+    $('shiftStatus').innerHTML = `<b>🟢 เปิดกะอยู่</b><br>เริ่ม ${new Date(db.shift.openedAt).toLocaleString('th-TH')}<br>เงินสดต้นกะ ${Number(db.shift.openingCash).toFixed(2)} ฿`;
+    $('openShift').hidden = true; $('openingCash').hidden = true; $('shiftNote').hidden = true;
+    $('closeShift').hidden = false; $('closeNote').hidden = false; $('cashDenoms').parentElement.hidden = false;
+  } else {
+    $('shiftStatus').innerHTML = '<b>🔴 ยังไม่เปิดกะเงินสด</b>';
+    $('openShift').hidden = false; $('openingCash').hidden = false; $('shiftNote').hidden = false;
+    $('closeShift').hidden = true; $('closeNote').hidden = true;
+  }
+  $('cashExpected').textContent = db.shift ? 'เงินสดที่ควรมี: ' + Number(db.shift.expectedCash || 0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ฿ (ต้นกะ + รับสด − จ่ายสด)' : 'เงินสดที่ควรมี: -';
+  $('countedCash').textContent = countCash().toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ฿';
+}
+function renderDashboard() {
+  const target = $('dashMetrics'); if (!target) return;
+  const summary = (db.reports || []).find(x => String(x[0]).startsWith('ช่วงเวลาที่เลือก'))?.[1] || (db.reports || [])[0]?.[1] || {};
+  const keys = [['เงินเข้ารวม','รับเงินจริง'],['เงินจ่ายรวม','จ่ายเงินจริง'],['กำไรขั้นต้นสินค้า','กำไรขั้นต้น'],['กำไรสุทธิ','กำไรสุทธิ']];
+  target.innerHTML = keys.map(([k,label]) => `<div class="metric"><small>${label}</small><b>${Number(summary[k] || 0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})} ฿</b></div>`).join('');
+  const data = db.chart || [];
+  const max = Math.max(1, ...data.flatMap(x => [x.cash,x.transfer,x.net,x.sales,x.expenses]));
+  $('financeChart').innerHTML = data.length ? data.map(x => {
+    const c = Math.max(0,x.cash)/max*100, t=Math.max(0,x.transfer)/max*100, n=Math.max(0,x.net)/max*100;
+    return `<div class="chart-row"><span class="chart-label">${esc(x.label.slice(-5))}</span><div><div class="bar-stack"><div class="bar cash" style="width:${c}%"></div><div class="bar transfer" style="width:${t}%"></div></div><div class="bar-stack" style="margin-top:3px;background:#e7d2a5"><div class="bar profit" style="width:${n}%"></div></div><small>สด ${x.cash.toFixed(0)} · โอน ${x.transfer.toFixed(0)} · กำไร ${x.net.toFixed(0)}</small></div></div>`;
+  }).join('') : 'ยังไม่มีข้อมูลในช่วงเวลานี้';
+  $('incomeChart').innerHTML = data.length ? data.map(x => {
+    const income=Math.max(0,x.sales), out=Math.max(0,x.expenses), a=income/max*100,b=out/max*100;
+    return `<div class="chart-row"><span class="chart-label">${esc(x.label.slice(-5))}</span><div><div class="bar-stack"><div class="bar cash" style="width:${a}%"></div></div><div class="bar-stack" style="margin-top:3px"><div class="bar" style="background:#b94b4b;width:${b}%"></div></div><small>รับ ${income.toFixed(0)} · จ่าย ${out.toFixed(0)}</small></div></div>`;
+  }).join('') : 'ยังไม่มีข้อมูลในช่วงเวลานี้';
+}
+async function loadDashboard() {
+  const date=$('dashPeriodDate').value || localDate(), type=$('dashPeriodType').value;
+  const period=type==='year'?date.slice(0,4):type==='month'?date.slice(0,7):date;
+  if (await api('report',{period,month:date.slice(0,7),pie:period})) render();
 }
 
 function beep() {
@@ -230,10 +370,12 @@ function beep() {
 }
 
 function add(code) {
+  const oldTotal = total();
   const p = find(code);
   if (!p || !p.active) return false;
   if ((cart[code] || 0) >= p.stock) { alert('สต๊อกไม่พอ'); return true; }
   cart[code] = (cart[code] || 0) + 1;
+  if (!$('transferPay').value && (!$('cashPay').value || Math.abs((+$('cashPay').value || 0) - oldTotal) < 0.001)) $('cashPay').value = total().toFixed(2);
   billId = null; beep(); drawCart();
   return true;
 }
@@ -250,7 +392,7 @@ function edit(code) {
 }
 
 function tab(t) {
-  ['sale', 'stock', 'fuel', 'book'].forEach(s => $(s).hidden = s !== t);
+  ['sale', 'stock', 'fuel', 'book', 'dashboard'].forEach(s => $(s).hidden = s !== t);
   document.querySelectorAll('[data-tab]').forEach(b => b.className = b.dataset.tab === t ? 'y' : '');
 }
 
@@ -281,11 +423,19 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b || busy) return;
   const d = b.dataset;
+  if (b.id === 'loadReport') { await loadReports(); }
+  if (b.id === 'loadDashboard') { await loadDashboard(); }
+  if (b.id === 'openShift') { if (!confirm('ยืนยันเปิดกะเงินสด?')) return; await send('openShift', { openingCash: +$('openingCash').value || 0, note: $('shiftNote').value.trim() }, ['shiftNote']); }
+  if (b.id === 'closeShift') { if (!db.shift) return alert('ยังไม่มีกะที่เปิดอยู่'); const counted = countCash(); if (!confirm('ยืนยันปิดกะ ยอดเงินสดที่นับได้ ' + counted.toFixed(2) + ' บาท?')) return; await send('closeShift', { id: db.shift.id, countedCash: counted, note: $('closeNote').value.trim() }, ['closeNote']); }
+  if (d.calc) calcPress(d.calc);
   if (b.id === 'enter') {
-    pin = $('pin').value;
-    if (await api('load')) { store('url', $('url').value.trim()); $('login').hidden = true; $('app').hidden = false; render(); }
+    pin = $('pin').value.trim();
+    if (!CONFIG.API_URL || CONFIG.API_URL.includes('ใส่_URL_') || !/\/exec(?:$|\?)/.test(CONFIG.API_URL)) { alert('กรุณาตั้งค่า CONFIG.API_URL ในไฟล์ index.html บน GitHub ก่อน'); return; }
+    if (!pin) { alert('กรุณาใส่ PIN'); $('pin').focus(); return; }
+    if (await api('load')) { $('login').hidden = true; $('app').hidden = false; render(); }
   }
-  if (d.tab) { stopScan(); tab(d.tab); if (d.tab === 'book') { const m = new Date().toISOString().slice(0, 7); if (await api('report', { period: m, month: m, pie: new Date().toISOString().slice(0, 10) })) render(); } }
+  if (d.tab) { stopScan(); tab(d.tab); if (d.tab === 'book') { if (!$('periodDate').value) $('periodDate').value = localDate();
+$('dashPeriodDate').value = localDate(); await loadReports(); } }
   if (b.id === 'retry') {
     const p = pending;
     setPending(null);
@@ -299,16 +449,24 @@ document.addEventListener('click', async e => {
   if (d.scan) scan(d.scan);
   if (b.id === 'stop') stopScan();
   if (d.add) add(d.add);
-  if (d.del) { if (!--cart[d.del]) delete cart[d.del]; billId = null; drawCart(); }
+  if (d.del) { const oldTotal=total(); if (!--cart[d.del]) delete cart[d.del]; if (!$('transferPay').value && Math.abs((+$('cashPay').value || 0)-oldTotal)<0.001) $('cashPay').value=total().toFixed(2); billId = null; drawCart(); }
   if (d.edit) { edit(d.edit); scrollTo(0, 0); }
-  if (d.pay) {
-    if (d.pay === 'เงินสด' && $('got').value && +$('got').value < total()) return alert('รับเงินไม่ครบ');
+  if (d.pay === 'confirm') {
+    if (!Object.keys(cart).length) return alert('ยังไม่มีสินค้าในบิล');
+    const cash = +$('cashPay').value || 0, transfer = +$('transferPay').value || 0;
+    const paid = cash + transfer, balance = total() - paid;
+    if (paid > total() + 0.001 || paid < 0) return alert('ยอดรับชำระไม่ถูกต้อง');
+    if (balance > 0.001 && !$('cust').value.trim()) return alert('กรุณาใส่ชื่อลูกค้าสำหรับยอดค้าง');
+    if (cash > 0 && (+$('got').value || cash) < cash) return alert('เงินสดที่รับมาต้องไม่น้อยกว่าเงินสดที่นำมาชำระ');
     billId = billId || uid();
     const items = Object.entries(cart).map(([code, qty]) => ({ code, qty }));
-    if (await api('sell', { id: billId, items, method: d.pay, customer: $('cust').value.trim() })) {
+    const payments = [];
+    if (cash > 0) payments.push({method:'เงินสด',amount:cash});
+    if (transfer > 0) payments.push({method:'โอน',amount:transfer,bankRef:$('bankRef').value.trim()});
+    if (await api('sell', { id: billId, items, payments, cashTendered: +$('got').value || cash, customer: $('cust').value.trim() })) {
       lastBill = billId; billId = null; cart = {};
-      $('got').value = $('cust').value = '';
-      $('void').hidden = false; render(); alert('เหมียว! ขายได้แล้ว');
+      ['got','cust','cashPay','transferPay','bankRef'].forEach(i => $(i).value = '');
+      $('void').hidden = false; render(); alert('เหมียว! บันทึกบิลเรียบร้อย');
     }
   }
   if (b.id === 'void' && confirm('ยกเลิกบิลล่าสุด?') && await api('voidLast', { id: lastBill })) { b.hidden = true; render(); }
@@ -322,15 +480,15 @@ document.addEventListener('click', async e => {
     }
   }
   if (d.fuel || b.id === 'fsell') send('fuelSell', { amount: +(d.fuel || $('famt').value), method: $('fmethod').value, customer: $('fcust').value.trim() }, ['famt', 'fcust']);
-  if (b.id === 'fbuy') send('fuelBuy', { cost: +$('fcost').value, liters: +$('fliter').value }, ['fcost', 'fliter']);
+  if (b.id === 'fbuy') send('fuelBuy', { cost: +$('fcost').value, liters: +$('fliter').value, method: $('foilMethod').value }, ['fcost', 'fliter']);
   if (b.id === 'fvoid' && confirm('ยกเลิกรายการน้ำมันล่าสุด?')) send('fuelVoid', { last: db.fuel.last });
   if (b.id === 'fclose' && confirm('ปิดรอบน้ำมันนี้?')) send('fuelClose', { round: db.fuel.id });
-  if (b.id === 'esave') send('expense', { title: $('etitle').value.trim(), amount: +$('eamt').value }, ['etitle', 'eamt']);
+  if (b.id === 'esave') send('expense', { title: $('etitle').value.trim(), amount: +$('eamt').value, method: $('emethod').value }, ['etitle', 'eamt']);
   if (d.debt) $('dname').value = d.debt;
   if (b.id === 'dpay') send('payDebt', { name: $('dname').value, amount: +$('damt').value, method: $('dmethod').value }, ['dname', 'damt']);
   if (b.id === 'recv') {
     lotId = lotId || uid();
-    if (await api('receive', { id: lotId, code: $('code').value.trim(), qty: +$('qty').value, full: +$('full').value, discount: +$('disc').value, expiry: $('exp').value })) {
+    if (await api('receive', { id: lotId, code: $('code').value.trim(), qty: +$('qty').value, full: +$('full').value, discount: +$('disc').value, expiry: $('exp').value, paymentMethod: $('stockPayMethod').value })) {
       lotId = null; ['qty', 'full', 'disc', 'exp'].forEach(i => $(i).value = ''); $('unit').textContent = ''; render(); alert('รับเข้าแล้ว');
     }
   }
@@ -339,12 +497,14 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   if (!db) return;
   if (['q', 'cat'].includes(e.target.id)) list();
-  if (e.target.id === 'got') drawCart();
+  if (['got','cashPay','transferPay'].includes(e.target.id)) drawCart();
   if (e.target.id === 'code') drawLots();
+  if (e.target.matches('[data-denom]')) $('countedCash').textContent = countCash().toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' ฿';
   if (['lot', 'atype', 'aqty', 'reason'].includes(e.target.id)) adjId = null;
   if (['qty', 'full', 'disc', 'exp', 'code'].includes(e.target.id)) lotId = null;
   const q = +$('qty').value;
   $('unit').textContent = q ? 'ทุนต่อชิ้น ' + (($('full').value - $('disc').value) / q).toFixed(2) + '฿' : '';
 });
+initCashDenoms();
 </script>
 </body></html>
