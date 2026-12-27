@@ -1,4 +1,4 @@
 
 window.POS_CONFIG = {
-  API_URL: "ใส่_URL_ของ_Google_Apps_Script_Web_App_ที่ลงท้ายด้วย_exec"
+  API_URL: "https://script.google.com/macros/s/AKfycbw-9Ca7Mp9xZcQ_m1Begl42GzyZt073ZlF43z5dSsTeNa19rSUSlMptMJ3Eb46tmbVktA/exec"
 };
