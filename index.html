@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#292344">
+<title>ร้านชำแมวเหมียว POS</title>
+<script src="config.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#f5f0dc;
+  --ink:#292344;
+  --purple:#7562a8;
+  --pink:#f2a6b8;
+  --yellow:#f6d76b;
+  --green:#80bd91;
+  --red:#d96c73;
+  --white:#fffdf5;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Kanit',sans-serif;
+  image-rendering:pixelated;
+}
+button,input,select {
+  font:inherit;
+}
+header {
+  background:var(--ink);
+  color:white;
+  padding:16px;
+  border-bottom:5px solid var(--yellow);
+}
+.header-inner {
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+h1 { margin:0; font-size:22px; }
+header small { color:#ddd2ff; }
+main { max-width:1100px; margin:auto; padding:16px; }
+.panel {
+  background:var(--white);
+  border:3px solid var(--ink);
+  box-shadow:5px 5px 0 var(--ink);
+  padding:15px;
+  margin-bottom:16px;
+}
+h2 { font-size:19px; margin:0 0 12px; }
+h3 { margin:8px 0; }
+.tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-bottom:16px;
+}
+button {
+  border:3px solid var(--ink);
+  background:var(--yellow);
+  color:var(--ink);
+  padding:9px 13px;
+  cursor:pointer;
+  box-shadow:3px 3px 0 var(--ink);
+  font-weight:600;
+}
+button:active {
+  transform:translate(2px,2px);
+  box-shadow:1px 1px 0 var(--ink);
+}
+button.secondary { background:#ddd5f3; }
+button.green { background:var(--green); }
+button.red { background:#f2b0b0; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+input,select {
+  width:100%;
+  min-width:0;
+  border:2px solid var(--ink);
+  background:white;
+  padding:10px;
+  border-radius:0;
+  color:var(--ink);
+}
+label { display:block; font-size:14px; margin:8px 0 4px; }
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 12px;
+}
+.full { grid-column:1/-1; }
+.row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:16px;
+}
+.stat {
+  background:#e7e0f5;
+  border:2px solid var(--ink);
+  padding:12px;
+}
+.stat b { display:block; font-size:21px; }
+.muted { color:#746d82; font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th,td {
+  text-align:left;
+  border-bottom:1px dashed #aaa;
+  padding:8px 5px;
+}
+th { background:#eee8d8; }
+.table-wrap { overflow-x:auto; }
+.product {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px dashed #aaa;
+  padding:9px 0;
+}
+.product button { padding:5px 10px; }
+.total {
+  font-size:24px;
+  font-weight:700;
+  text-align:right;
+  margin:12px 0;
+}
+.status { font-size:13px; margin-top:8px; }
+.hidden { display:none !important; }
+#login {
+  max-width:380px;
+  margin:50px auto;
+}
+#login h2 { text-align:center; }
+#toast {
+  position:fixed;
+  bottom:15px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--ink);
+  color:white;
+  padding:12px 18px;
+  display:none;
+  z-index:10;
+  max-width:90%;
+}
+@media(max-width:600px) {
+  main { padding:10px; }
+  .cards { grid-template-columns:1fr 1fr; }
+  .form-grid { grid-template-columns:1fr; }
+  .full { grid-column:auto; }
+  h1 { font-size:18px; }
+  .panel { padding:12px; }
+  button { padding:8px 10px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>🐱 ร้านชำแมวเหมียว</h1>
+      <small>PIXEL SHOP • ระบบจัดการร้านค้า</small>
+    </div>
+    <button class="secondary" onclick="refresh()">↻ รีเฟรช</button>
+  </div>
+</header>
+
+<main>
+  <section id="login" class="panel">
+    <h2>🐾 เข้าสู่ร้าน</h2>
+    <label>PIN ร้านค้า</label>
+    <input id="pin" type="password" inputmode="numeric" placeholder="ใส่ PIN">
+    <button class="green full" style="width:100%;margin-top:12px" onclick="login()">เข้าใช้งาน</button>
+    <div id="loginStatus" class="status"></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="cards">
+      <div class="stat"><span class="muted">ยอดขายวันนี้</span><b id="todaySales">฿0</b></div>
+      <div class="stat"><span class="muted">กำไรขั้นต้นวันนี้*</span><b id="todayProfit">฿0</b></div>
+      <div class="stat"><span class="muted">สินค้าในระบบ</span><b id="productCount">0</b></div>
+    </div>
+    <p class="muted">*กำไรวันนี้หักต้นทุนสินค้าและของเสีย ยังไม่หักค่าใช้จ่ายร้าน</p>
+
+    <nav class="tabs">
+      <button onclick="showPage('sale')">🛒 ขาย</button>
+      <button onclick="showPage('products')">📦 สินค้า</button>
+      <button onclick="showPage('receive')">📥 รับของ</button>
+      <button onclick="showPage('adjust')">🧾 ปรับสต๊อก</button>
+      <button onclick="showPage('fuel')">⛽ น้ำมัน</button>
+      <button onclick="showPage('expense')">💸 รายจ่าย</button>
+      <button onclick="showPage('debts')">📒 ลูกหนี้</button>
+      <button onclick="showPage('reports')">📊 รายงาน</button>
+    </nav>
+
+    <section id="page-sale" class="page panel">
+      <h2>🛒 ขายสินค้า</h2>
+      <label>สแกนบาร์โค้ดหรือค้นหาชื่อสินค้า</label>
+      <input id="scan" placeholder="สแกนบาร์โค้ดแล้วกด Enter" autocomplete="off">
+      <div id="searchResults"></div>
+      <h3>รายการในบิล</h3>
+      <div id="cart"></div>
+      <div class="total">รวม ฿<span id="cartTotal">0.00</span></div>
+      <div class="form-grid">
+        <div>
+          <label>วิธีชำระ</label>
+          <select id="payMethod">
+            <option>เงินสด</option>
+            <option>โอน</option>
+            <option>เชื่อ</option>
+          </select>
+        </div>
+        <div>
+          <label>ชื่อลูกค้า (กรณีเชื่อ)</label>
+          <input id="saleCustomer" placeholder="ชื่อลูกค้า">
+        </div>
+      </div>
+      <button class="green" style="width:100%;margin-top:14px" onclick="checkout()">ยืนยันขายสินค้า</button>
+      <button class="red" style="width:100%;margin-top:12px" onclick="voidSale()">ยกเลิกบิลล่าสุด</button>
+    </section>
+
+    <section id="page-products" class="page panel hidden">
+      <h2>📦 เพิ่ม / แก้ไขสินค้า</h2>
+      <div class="form-grid">
+        <div><label>บาร์โค้ด</label><input id="pCode"></div>
+        <div><label>ชื่อสินค้า</label><input id="pName"></div>
+        <div><label>หมวดหมู่</label><input id="pCat" value="ทั่วไป"></div>
+        <div><label>ราคาขาย</label><input id="pPrice" type="number" min="0" step="0.01"></div>
+        <div><label>จุดเตือนสต๊อก</label><input id="pMin" type="number" value="0"></div>
+        <div><label>สถานะ</label><select id="pActive"><option value="yes">เปิดขาย</option><option value="no">ปิดขาย</option></select></div>
+      </div>
+      <button class="green" style="margin-top:12px" onclick="saveProduct()">บันทึกสินค้า</button>
+      <hr>
+      <h3>รายการสินค้า</h3>
+      <div class="table-wrap" id="productTable"></div>
+    </section>
+
+    <section id="page-receive" class="page panel hidden">
+      <h2>📥 รับสินค้าเข้าสต๊อก</h2>
+      <div class="form-grid">
+        <div class="full"><label>บาร์โค้ดสินค้า</label><input id="rCode"></div>
+        <div><label>จำนวนรับ</label><input id="rQty" type="number"></div>
+        <div><label>ทุนรวมก่อนหักส่วนลด</label><input id="rFull" type="number" step="0.01"></div>
+        <div><label>ส่วนลด</label><input id="rDiscount" type="number" value="0" step="0.01"></div>
+        <div><label>วันหมดอายุ (ค.ศ.)</label><input id="rExpiry" type="date"></div>
+      </div>
+      <button class="green" style="margin-top:12px" onclick="receiveStock()">บันทึกรับสินค้า</button>
+    </section>
+
+    <section id="page-adjust" class="page panel hidden">
+      <h2>🧾 ปรับยอด / ตัดของเสีย</h2>
+      <label>เลือกล็อตสินค้า</label>
+      <select id="aLot"></select>
+      <label>ประเภท</label>
+      <select id="aType">
+        <option value="ของเสีย">ตัดของเสีย (จำนวนที่ทิ้ง)</option>
+        <option value="ปรับยอด">ปรับยอด (จำนวนคงเหลือจริง)</option>
+      </select>
+      <label>จำนวน</label><input id="aQty" type="number" min="0">
+      <label>เหตุผล</label><input id="aReason" placeholder="เช่น แตก / หมดอายุ / ตรวจนับ">
+      <button class="green" style="margin-top:12px" onclick="adjustStock()">บันทึกการปรับ</button>
+    </section>
+
+    <section id="page-fuel" class="page panel hidden">
+      <h2>⛽ ระบบน้ำมัน</h2>
+      <div id="fuelInfo" class="stat">ยังไม่มีรอบน้ำมัน</div>
+      <h3>เปิดรอบใหม่</h3>
+      <div class="form-grid">
+        <div><label>ทุนรอบนี้</label><input id="fCost" type="number"></div>
+        <div><label>จำนวนลิตร</label><input id="fLiters" type="number" step="0.01"></div>
+      </div>
+      <button class="green" onclick="fuelBuy()">เปิดรอบน้ำมัน</button>
+      <hr>
+      <h3>บันทึกขายน้ำมัน</h3>
+      <label>จำนวนเงิน</label><input id="fAmount" type="number">
+      <label>วิธีชำระ</label>
+      <select id="fMethod"><option>เงินสด</option><option>โอน</option><option>เชื่อ</option></select>
+      <label>ชื่อลูกค้า (กรณีเชื่อ)</label><input id="fCustomer">
+      <button class="green" onclick="fuelSell()">บันทึกขายน้ำมัน</button>
+      <button class="red" onclick="fuelVoid()">ยกเลิกรายการล่าสุด</button>
+      <button class="red" onclick="fuelClose()">ปิดรอบน้ำมัน</button>
+      <h3>ประวัติรอบที่ปิดแล้ว</h3>
+      <div id="fuelHistory"></div>
+    </section>
+
+    <section id="page-expense" class="page panel hidden">
+      <h2>💸 บันทึกค่าใช้จ่ายร้าน</h2>
+      <label>รายการ</label><input id="eTitle" placeholder="เช่น ค่าไฟ / ค่าน้ำ">
+      <label>จำนวนเงิน</label><input id="eAmount" type="number" step="0.01">
+      <button class="green" style="margin-top:12px" onclick="addExpense()">บันทึกรายจ่าย</button>
+    </section>
+
+    <section id="page-debts" class="page panel hidden">
+      <h2>📒 ลูกหนี้</h2>
+      <div id="debtTable"></div>
+      <hr>
+      <h3>รับชำระหนี้</h3>
+      <label>ชื่อลูกค้า</label><input id="dName">
+      <label>จำนวนเงิน</label><input id="dAmount" type="number">
+      <label>วิธีรับชำระ</label>
+      <select id="dMethod"><option>เงินสด</option><option>โอน</option></select>
+      <button class="green" style="margin-top:12px" onclick="payDebt()">บันทึกรับชำระ</button>
+    </section>
+
+    <section id="page-reports" class="page panel hidden">
+      <h2>📊 รายงาน</h2>
+      <button onclick="loadReports()">โหลดรายงาน</button>
+      <div id="reportTable"></div>
+    </section>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+let PIN = '';
+let state = { products:[], lots:[], debts:[], cart:[], fuel:null };
+let lastSaleId = '';
+
+const $ = id => document.getElementById(id);
+const money = n => Number(n || 0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid = () => 'POS-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+function toast(msg) {
+  $('toast').textContent = msg;
+  $('toast').style.display = 'block';
+  setTimeout(() => $('toast').style.display = 'none', 3000);
+}
+
+// JSONP: ใช้ script tag เพื่อหลีกเลี่ยง CORS ของ Apps Script
+function api(action, data = {}) {
+  return new Promise((resolve,reject) => {
+    const url = window.POS_CONFIG?.API_URL;
+    if (!url || !url.endsWith('/exec')) {
+      reject(new Error('กรุณาตั้งค่า API_URL ใน config.js ให้ถูกต้อง'));
+      return;
+    }
+
+    const callback = '__pos_cb_' + Date.now() + '_' + Math.floor(Math.random()*100000);
+    const payload = encodeURIComponent(JSON.stringify({
+      action, data, pin: PIN
+    }));
+    const script = document.createElement('script');
+    const timer = setTimeout(() => finish(new Error('หมดเวลารอเซิร์ฟเวอร์')), 25000);
+
+    function finish(error, result) {
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+      if (error) reject(error);
+      else if (!result?.ok) reject(new Error(result?.error || 'เกิดข้อผิดพลาด'));
+      else resolve(result.data);
+    }
+
+    window[callback] = result => finish(null,result);
+    script.onerror = () => finish(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ'));
+    script.src = url + '?callback=' + callback + '&payload=' + payload;
+    document.body.appendChild(script);
+  });
+}
+
+async function login() {
+  PIN = $('pin').value.trim();
+  $('loginStatus').textContent = 'กำลังเชื่อมต่อ...';
+  try {
+    await refresh();
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    showPage('sale');
+    toast('เชื่อมต่อสำเร็จ 🐱');
+  } catch(e) {
+    PIN = '';
+    $('loginStatus').textContent = e.message;
+  }
+}
+
+async function refresh() {
+  const data = await api('load');
+  state = {...state,...data};
+  renderAll();
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  $('page-' + name).classList.remove('hidden');
+}
+
+function renderAll() {
+  $('todaySales').textContent = '฿' + money(state.total);
+  $('todayProfit').textContent = '฿' + money(state.profit);
+  $('productCount').textContent = state.products.length;
+  renderProducts();
+  renderCart();
+  renderLots();
+  renderFuel();
+  renderDebts();
+}
+
+function renderProducts() {
+  const active = state.products.filter(p => p.active);
+  $('productTable').innerHTML = `
+    <table><thead><tr><th>บาร์โค้ด</th><th>สินค้า</th><th>ราคา</th><th>คงเหลือ</th><th></th></tr></thead>
+    <tbody>${state.products.map(p => `
+      <tr>
+        <td>${esc(p.code)}</td>
+        <td>${esc(p.name)}<div class="muted">${esc(p.cat)}</div></td>
+        <td>฿${money(p.price)}</td>
+        <td>${p.stock} ${p.expired ? '<div class="muted">หมดอายุ '+p.expired+'</div>' : ''}</td>
+        <td><button class="secondary" onclick="editProduct('${encodeURIComponent(p.code)}')">แก้ไข</button></td>
+      </tr>`).join('')}</tbody></table>`;
+}
+
+function editProduct(code) {
+  const p = state.products.find(x => x.code === decodeURIComponent(code));
+  if (!p) return;
+  $('pCode').value = p.code;
+  $('pName').value = p.name;
+  $('pCat').value = p.cat || '';
+  $('pPrice').value = p.price;
+  $('pMin').value = p.min;
+  $('pActive').value = p.active ? 'yes' : 'no';
+  showPage('products');
+}
+
+async function saveProduct() {
+  try {
+    await api('saveProduct',{
+      code:$('pCode').value.trim(),
+      name:$('pName').value.trim(),
+      cat:$('pCat').value.trim(),
+      price:Number($('pPrice').value),
+      min:Number($('pMin').value),
+      active:$('pActive').value === 'yes'
+    });
+    await refresh();
+    toast('บันทึกสินค้าแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+function addToCart(p) {
+  const found = state.cart.find(x => x.code === p.code);
+  if (found) found.qty++;
+  else state.cart.push({code:p.code,name:p.name,price:p.price,qty:1});
+  renderCart();
+  $('scan').value = '';
+  $('searchResults').innerHTML = '';
+  $('scan').focus();
+}
+
+function searchProduct() {
+  const q = $('scan').value.trim().toLowerCase();
+  if (!q) { $('searchResults').innerHTML = ''; return; }
+  const found = state.products.filter(p => p.active &&
+    (p.code.toLowerCase() === q || p.name.toLowerCase().includes(q)));
+  if (found.length === 1 && found[0].code.toLowerCase() === q) {
+    addToCart(found[0]);
+    return;
+  }
+  $('searchResults').innerHTML = found.slice(0,10).map((p,i) => `
+    <div class="product">
+      <span>${esc(p.name)} <small>฿${money(p.price)} • คงเหลือ ${p.stock}</small></span>
+      <button onclick="addToCartByCode('${encodeURIComponent(p.code)}')">เพิ่ม</button>
+    </div>`).join('') || '<p class="muted">ไม่พบสินค้า</p>';
+}
+
+function addToCartByCode(code) {
+  const p = state.products.find(x => x.code === decodeURIComponent(code));
+  if (p) addToCart(p);
+}
+
+function renderCart() {
+  $('cart').innerHTML = state.cart.map((x,i) => `
+    <div class="product">
+      <span>${esc(x.name)}<br><small>฿${money(x.price)} × ${x.qty}</small></span>
+      <span>
+        <button onclick="changeQty(${i},-1)">−</button>
+        ${x.qty}
+        <button onclick="changeQty(${i},1)">+</button>
+        <button class="red" onclick="removeCart(${i})">×</button>
+      </span>
+    </div>`).join('') || '<p class="muted">ยังไม่มีสินค้าในบิล</p>';
+
+  $('cartTotal').textContent = money(state.cart.reduce((s,x) => s+x.price*x.qty,0));
+}
+
+function changeQty(i,n) {
+  state.cart[i].qty += n;
+  if (state.cart[i].qty <= 0) state.cart.splice(i,1);
+  renderCart();
+}
+function removeCart(i) {
+  state.cart.splice(i,1);
+  renderCart();
+}
+
+async function checkout() {
+  if (!state.cart.length) return toast('กรุณาเพิ่มสินค้าก่อน');
+  const id = uid();
+  try {
+    await api('sell',{
+      id, items:state.cart.map(x => ({code:x.code,qty:x.qty})),
+      method:$('payMethod').value,
+      customer:$('saleCustomer').value.trim()
+    });
+    lastSaleId = id;
+    state.cart = [];
+    $('saleCustomer').value = '';
+    await refresh();
+    toast('บันทึกการขายสำเร็จ');
+  } catch(e) { toast(e.message); }
+}
+
+async function voidSale() {
+  if (!lastSaleId) return toast('ไม่มีบิลล่าสุดที่ยกเลิกจากหน้านี้');
+  if (!confirm('ยืนยันยกเลิกบิลล่าสุด?')) return;
+  try {
+    await api('voidLast',{id:lastSaleId});
+    lastSaleId = '';
+    await refresh();
+    toast('ยกเลิกบิลแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+async function receiveStock() {
+  try {
+    await api('receive',{
+      id:uid(), code:$('rCode').value.trim(),
+      qty:Number($('rQty').value), full:Number($('rFull').value),
+      discount:Number($('rDiscount').value || 0),
+      expiry:$('rExpiry').value
+    });
+    await refresh();
+    toast('รับสินค้าเข้าสต๊อกแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+function renderLots() {
+  $('aLot').innerHTML = (state.lots || []).map(l =>
+    `<option value="${esc(l.id)}">${esc(l.code)} • เหลือ ${l.left} • หมดอายุ ${esc(l.exp || '-')}</option>`
+  ).join('');
+}
+
+async function adjustStock() {
+  try {
+    await api('adjust',{
+      id:uid(), lot:$('aLot').value, type:$('aType').value,
+      qty:Number($('aQty').value), reason:$('aReason').value.trim()
+    });
+    await refresh();
+    toast('ปรับสต๊อกแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+function renderFuel() {
+  const f = state.fuel;
+  $('fuelInfo').innerHTML = f
+    ? `รอบ ${esc(f.id)}<br>ทุน ฿${money(f.cost)} • ${f.liters} ลิตร<br>ยอดขาย ฿${money(f.sold)}`
+    : 'ยังไม่มีรอบน้ำมันที่เปิดอยู่';
+
+  $('fuelHistory').innerHTML = (state.history || []).map(x =>
+    `<div class="product">รอบ ${x.no} • ทุน ฿${money(x.cost)} • ขาย ฿${money(x.sold)} • กำไร ฿${money(x.profit)}</div>`
+  ).join('') || '<p class="muted">ยังไม่มีประวัติ</p>';
+}
+
+async function fuelBuy() {
+  try {
+    await api('fuelBuy',{
+      id:uid(), cost:Number($('fCost').value), liters:Number($('fLiters').value)
+    });
+    await refresh();
+    toast('เปิดรอบน้ำมันแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+async function fuelSell() {
+  try {
+    await api('fuelSell',{
+      id:uid(), amount:Number($('fAmount').value),
+      method:$('fMethod').value, customer:$('fCustomer').value.trim()
+    });
+    await refresh();
+    toast('บันทึกขายน้ำมันแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+async function fuelVoid() {
+  if (!state.fuel?.last) return toast('ไม่มีรายการให้ยกเลิก');
+  if (!confirm('ยืนยันยกเลิกรายการน้ำมันล่าสุด?')) return;
+  try {
+    await api('fuelVoid',{last:state.fuel.last});
+    await refresh();
+    toast('ยกเลิกรายการแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+async function fuelClose() {
+  if (!state.fuel) return toast('ไม่มีรอบน้ำมันที่เปิดอยู่');
+  if (!confirm('ยืนยันปิดรอบน้ำมัน?')) return;
+  try {
+    await api('fuelClose',{round:state.fuel.id});
+    await refresh();
+    toast('ปิดรอบน้ำมันแล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+async function addExpense() {
+  try {
+    await api('expense',{
+      id:uid(), title:$('eTitle').value.trim(),
+      amount:Number($('eAmount').value)
+    });
+    toast('บันทึกรายจ่ายแล้ว');
+    $('eTitle').value = '';
+    $('eAmount').value = '';
+  } catch(e) { toast(e.message); }
+}
+
+function renderDebts() {
+  $('debtTable').innerHTML = (state.debts || []).map(d =>
+    `<div class="product"><b>${esc(d.name)}</b><span>฿${money(d.amount)}</span></div>`
+  ).join('') || '<p class="muted">ไม่มีลูกหนี้</p>';
+}
+
+async function payDebt() {
+  try {
+    await api('payDebt',{
+      id:uid(), name:$('dName').value.trim(),
+      amount:Number($('dAmount').value), method:$('dMethod').value
+    });
+    await refresh();
+    toast('รับชำระหนี้แล้ว');
+  } catch(e) { toast(e.message); }
+}
+
+async function loadReports() {
+  try {
+    const data = await api('report');
+    $('reportTable').innerHTML = (data.reports || []).map(r => `
+      <h3>${esc(r.title)}</h3>
+      <table><tbody>${Object.entries(r.data).map(([k,v]) =>
+        `<tr><td>${esc(k)}</td><td>฿${money(v)}</td></tr>`
+      ).join('')}</tbody></table>`
+    ).join('');
+  } catch(e) { toast(e.message); }
+}
+
+$('scan').addEventListener('keydown',e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    searchProduct();
+  }
+});
+$('scan').addEventListener('input',() => {
+  clearTimeout(window.searchTimer);
+  window.searchTimer = setTimeout(searchProduct,250);
+});
+</script>
+</body>
+</html>
